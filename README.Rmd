@@ -22,21 +22,17 @@ knitr::opts_chunk$set(
 
 ## Overview
 
-ggconsort draws [CONSORT](https://www.consort-spirit.org/) participant flow diagrams, and other flow charts such as PRISMA diagrams, with ggplot2. It splits the job into two stages: (1) counting, done while you wrangle the data, and (2) layout. Stage 1 happens inside a dplyr chain that builds a `ggconsort_cohort` object:
+ggconsort draws participant flow diagrams with ggplot2: the [CONSORT](https://www.consort-spirit.org/) diagram of a randomized trial, the attrition diagram of a cohort study, or a PRISMA diagram.
 
-* `cohort_start()` wraps the source data and names the column that identifies a participant
-* `cohort_define()` defines cohorts as subsets of the source data or of other cohorts
-* `cohort_label()` gives each cohort the label it will carry in the diagram
+Every number in a diagram is the size of a cohort, a data frame that ggconsort keeps with the diagram. The counts are computed from your data, and the participants you analyze are the ones you drew.
 
-Every number in the diagram is then the size of a cohort, and the same cohorts are available as data frames for the analysis.
+There are three ways to work, from least to most control:
 
-Stage 2 adds the diagram's elements:
+* `consort_trial()` builds the CONSORT 2025 diagram of a randomized trial in one call.
+* `cohort_exclude()` records one step of an attrition flow, and `consort_flow()` draws the steps.
+* `cohort_define()` defines any cohort with dplyr code, and `consort_box_add()` and `consort_arrow_add()` place boxes and arrows on a grid.
 
-* `consort_box_add()` adds a box at a row and column of a grid
-* `consort_arrow_add()` and `consort_line_add()` connect boxes by name
-* `consort_stage_add()` adds a stage label such as "Allocation"
-
-Printing the result draws it. For more control, `ggplot()` it and add `geom_consort()` and `theme_consort()`.
+All three make the same kind of object, so a diagram started one way can be finished another.
 
 ## Installation
 
@@ -47,9 +43,9 @@ Install ggconsort from [GitHub](https://github.com/tgerke/ggconsort) with:
 pak::pak("tgerke/ggconsort")
 ```
 
-## Usage
+## A randomized trial
 
-`trial_data` is a simulated dataset that ships with ggconsort: 1200 patients who were approached about a randomized trial comparing Drug A to Drug B.
+`trial_data` is a simulated dataset that ships with ggconsort: 1200 patients who were approached about a trial comparing Drug A to Drug B, with one row per patient.
 
 ```{r trial_data}
 library(ggconsort)
@@ -57,93 +53,87 @@ library(ggconsort)
 head(trial_data)
 ```
 
-Only some of the 1200 were randomized. Others declined to participate or were ineligible because of prior chemotherapy or bone metastasis. We first count that flow in a dplyr chain.
+`consort_trial()` takes the column holding the allocated arm and a description of each kind of loss. Below, `excluded` is a set of conditions tried in order, and the others are columns that hold a reason for the patients affected and are missing for everyone else.
 
-```{r example-cohort, message=FALSE}
-library(dplyr)
+```{r trial}
+study <- consort_trial(
+  trial_data,
+  arm = treatment,
+  id = id,
+  excluded = c(
+    declined == 1 ~ "Declined to participate",
+    prior_chemo == 1 ~ "Prior chemotherapy",
+    bone_mets == 1 ~ "Bone metastasis"
+  ),
+  not_received = not_received_reason,
+  discontinued = discontinued_reason,
+  lost = lost_to_followup_reason,
+  not_analyzed = not_analyzed_reason
+)
+```
 
-study_cohorts <-
-  trial_data |>
+Printing the result draws the diagram.
+
+```{r trial-plot, fig.width = consort_size(study)[["width"]], fig.height = consort_size(study)[["height"]], fig.alt = consort_alt_text(study)}
+study
+```
+
+The diagram has a natural size, which `consort_size()` reports. This figure uses it for its width and height, and `consort_alt_text()` for its alt text, so neither can fall out of step with the data. `consort_save()` writes a diagram to a file at that size.
+
+The result also holds a labeled cohort for every count:
+
+```{r trial-cohorts}
+summary(study)
+```
+
+Any of them can be pulled out for analysis. This is the population analyzed for the primary outcome in the Drug A arm:
+
+```{r trial-pull}
+cohort_pull(study, analyzed.drug_a)
+```
+
+## Other flows
+
+For a flow that is not a randomized trial, `cohort_exclude()` takes one step at a time. Each step names the cohort that remains and gives the reasons for excluding the rest.
+
+```{r flow}
+screening <- trial_data |>
   cohort_start("Assessed for eligibility", id = id) |>
-  # Define cohorts using named expressions --------------------
-  # Notice that you can use previously defined cohorts in subsequent steps
-  cohort_define(
-    consented = .full |> filter(declined != 1),
-    consented_chemonaive = consented |> filter(prior_chemo != 1),
-    randomized = consented_chemonaive |> filter(bone_mets != 1),
-    treatment_a = randomized |> filter(treatment == "Drug A"),
-    treatment_b = randomized |> filter(treatment == "Drug B"),
-    # anti_join is useful for counting exclusions -------------
-    excluded = anti_join(.full, randomized, by = "id"),
-    excluded_declined = anti_join(.full, consented, by = "id"),
-    excluded_chemo = anti_join(consented, consented_chemonaive, by = "id"),
-    excluded_mets = anti_join(consented_chemonaive, randomized, by = "id")
-  ) |>
-  # Provide text labels for cohorts ---------------------------
-  cohort_label(
+  cohort_exclude(
     consented = "Consented",
-    consented_chemonaive = "Chemotherapy naive",
-    randomized = "Randomized",
-    treatment_a = "Allocated to arm A",
-    treatment_b = "Allocated to arm B",
-    excluded = "Excluded",
-    excluded_declined = "Declined to participate",
-    excluded_chemo = "Prior chemotherapy",
-    excluded_mets = "Bone metastasis"
-  )
-```
-
-Naming the `id` column makes every count a number of patients, even if the data had several rows per patient. The print and summary methods show what was counted:
-
-```{r print-summary}
-study_cohorts
-
-summary(study_cohorts)
-```
-
-Next, we lay out the diagram. Each box gets a `row` and a `col`. The default column, `"main"`, is where the flow runs down the page, `"side"` hangs a box off its right for exclusions, and numbered columns hold the study arms (-1 and 1 below). A box named after a cohort labels itself with that cohort's label and count, and `cohort_count_bullets()` builds the list of exclusion reasons. Arrows connect boxes by name, and `end = c("treatment_a", "treatment_b")` splits one arrow into the two arms.
-
-```{r example-consort}
-study_consort <- study_cohorts |>
-  consort_box_add(".full", row = 1) |>
-  consort_box_add(
-    "exclusions", row = 2, col = "side",
-    label = cohort_count_bullets(
-      study_cohorts, excluded,
-      excluded_declined, excluded_chemo, excluded_mets
-    )
+    declined == 1 ~ "Declined to participate"
   ) |>
-  consort_box_add("randomized", row = 3) |>
-  consort_box_add("treatment_a", row = 4, col = -1) |>
-  consort_box_add("treatment_b", row = 4, col = 1) |>
-  consort_arrow_add(start = ".full", end = "randomized") |>
-  consort_arrow_add(start = ".full", end = "exclusions") |>
-  consort_arrow_add(start = "randomized", end = c("treatment_a", "treatment_b")) |>
-  consort_stage_add("Enrollment", row = c(1, 3)) |>
-  consort_stage_add("Allocation", row = 4)
+  cohort_exclude(
+    eligible = "Eligible",
+    prior_chemo == 1 ~ "Prior chemotherapy",
+    bone_mets == 1 ~ "Bone metastasis",
+    .excluded = "Not eligible"
+  ) |>
+  consort_flow()
 ```
 
-There are no coordinates anywhere. ggconsort measures the text when the plot is drawn, sizes the boxes to fit, and spaces the rows and columns. That gives the diagram a natural size, which `consort_size()` reports. This figure uses it for its width and height, and `consort_alt_text()` for its alt text, so neither can fall out of step with the data.
-
-```{r example-consort-plot, fig.width = consort_size(study_consort)[["width"]], fig.height = consort_size(study_consort)[["height"]], fig.alt = consort_alt_text(study_consort)}
-study_consort
+```{r flow-plot, fig.width = consort_size(screening)[["width"]], fig.height = consort_size(screening)[["height"]], fig.alt = consort_alt_text(screening)}
+screening
 ```
 
-`consort_save()` writes a diagram to a file at its natural size. Styling lives in `geom_consort()`: fonts, colors, corner radius, and spacing, with per-box overrides in `consort_box_add()`. Its `style` argument switches between the default look and `"classic"`, which follows the official CONSORT template.
+The two parts of a step always add up to the cohort they came from. A condition that is `NA` for a participant is an error, where `dplyr::filter()` would drop them from the diagram without a word.
 
-```{r example-consort-classic, fig.width = consort_size(study_consort, style = "classic")[["width"]], fig.height = consort_size(study_consort, style = "classic")[["height"]], fig.alt = consort_alt_text(study_consort)}
-library(ggplot2)
+## Full control
 
-ggplot(study_consort) +
-  geom_consort(style = "classic") +
-  theme_consort()
+Underneath both of these are verbs for defining cohorts with any dplyr code and for placing each box on a grid of rows and columns. The [layout article](https://tgerke.github.io/ggconsort/articles/custom.html) builds a diagram with them, and the [PRISMA article](https://tgerke.github.io/ggconsort/articles/prisma.html) uses them for a PRISMA 2020 diagram.
+
+## Styling
+
+`geom_consort()` sets fonts, colors, corner radius, and spacing, and `consort_box_add()` can override the colors of a single box. Its `style` argument switches between the default look and `"classic"`, which follows the official CONSORT template.
+
+```{r classic, fig.width = consort_size(screening, style = "classic")[["width"]], fig.height = consort_size(screening, style = "classic")[["height"]], fig.alt = consort_alt_text(screening)}
+plot(screening, style = "classic")
 ```
 
-The [CONSORT 2025 article](https://tgerke.github.io/ggconsort/articles/consort.html) continues this diagram through the Follow-up and Analysis stages, with a reason for every loss, and the [PRISMA article](https://tgerke.github.io/ggconsort/articles/prisma.html) builds a PRISMA 2020 flow diagram with the same verbs.
+## Learn more
 
-The cohorts behind the diagram are ready for analysis. This is the data frame of randomized patients:
-
-```{r pull-data}
-study_cohorts |>
-  cohort_pull(randomized)
-```
+* [A CONSORT 2025 diagram](https://tgerke.github.io/ggconsort/articles/consort.html): what the statement asks for and how `consort_trial()` provides it
+* [Attrition diagrams for cohort studies](https://tgerke.github.io/ggconsort/articles/cohort.html)
+* [From ADSL to a CONSORT diagram](https://tgerke.github.io/ggconsort/articles/adsl.html)
+* [Laying out a diagram by hand](https://tgerke.github.io/ggconsort/articles/custom.html)
+* [PRISMA flow diagrams](https://tgerke.github.io/ggconsort/articles/prisma.html)

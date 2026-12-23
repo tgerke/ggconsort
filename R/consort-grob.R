@@ -83,14 +83,16 @@ consort_layout_grobs <- function(layout, style, panel) {
 
   # ---- boxes --------------------------------------------------------------
   boxes <- layout$boxes
+  radius <- style$box_r * layout$em
   box_gp <- function(i) {
     grid::gpar(
       col = ifelse(is.na(boxes$color[i]), style$box_color, boxes$color[i]),
       fill = ifelse(is.na(boxes$fill[i]), style$fill, boxes$fill[i]),
-      lwd = lwd, linejoin = "mitre"
+      lwd = lwd,
+      # a mitre join leaves spikes where a rounded outline closes
+      linejoin = if (radius > 0) "round" else "mitre"
     )
   }
-  radius <- style$box_r * layout$em
   box_grobs <- if (!nrow(boxes)) {
     NULL
   } else if (radius > 0) {
@@ -186,7 +188,10 @@ consort_layout_grobs <- function(layout, style, panel) {
         width = inches(s$w), height = inches(s$h),
         r = inches(min(style$stage_r * layout$em, s$w / 2, s$h / 2)),
         just = c("left", "top"),
-        gp = grid::gpar(col = style$stage_border, fill = s$fill, lwd = lwd),
+        gp = grid::gpar(
+          col = style$stage_border, fill = s$fill, lwd = lwd,
+          linejoin = "round"
+        ),
         name = paste0("consort-stage-", i)
       )
       list(badge, label)

@@ -15,13 +15,15 @@ Authors@R:
              comment = c(ORCID = "0000-0002-7111-0077")))
 Maintainer: Travis Gerke <tgerke@mail.harvard.edu>
 Description: Constructs CONSORT (Consolidated Standards of Reporting
-    Trials) diagrams and other participant flow charts, such as PRISMA
-    (Preferred Reporting Items for Systematic Reviews and Meta-Analyses)
-    diagrams, as 'ggplot2' plots. Cohorts are defined with 'dplyr'-style
-    expressions and counted automatically, so box labels stay consistent
-    with the underlying data; boxes are declared on a grid of rows and
-    columns, and the layout is computed on the graphics device at draw
-    time. For the CONSORT 2025 statement, see Hopewell et al. (2025)
+    Trials) diagrams and other participant flow charts, such as attrition
+    diagrams for cohort studies and PRISMA (Preferred Reporting Items for
+    Systematic Reviews and Meta-Analyses) diagrams, as 'ggplot2' plots. The
+    diagram of a randomized trial is built in one call from
+    participant-level data, with a reason for every loss. Every count is the
+    size of a cohort that is kept with the diagram, so the numbers drawn can
+    be checked and the same participants analyzed. Diagrams are laid out at
+    a natural size when drawn, and a text alternative is generated from the
+    same counts. For the CONSORT 2025 statement, see Hopewell et al. (2025)
     <doi:10.1136/bmj-2024-081123>.
 License: MIT + file LICENSE
 Encoding: UTF-8
