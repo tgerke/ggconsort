@@ -1,10 +1,8 @@
 #' @export
 ggplot.ggconsort_cohort <- function(data = NULL, ...) {
-  stop(
-    "This ggconsort cohort has no diagram elements yet. ",
-    "Add them with `consort_box_add()` and `consort_arrow_add()` ",
-    "before plotting.",
-    call. = FALSE
+  cli::cli_abort(
+    "This ggconsort cohort has no diagram elements yet. Add them with
+    {.fn consort_box_add} and {.fn consort_arrow_add} before plotting."
   )
 }
 

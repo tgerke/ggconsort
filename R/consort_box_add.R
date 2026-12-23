@@ -115,32 +115,57 @@ consort_box_add <- function(
 ) {
   .data <- consort_start(.data)
 
+  if (!rlang::is_string(name)) {
+    cli::cli_abort("{.arg name} must be a single string.")
+  }
+  if (name %in% consort_box_names(.data)) {
+    cli::cli_abort(c(
+      "A box named {.val {name}} already exists.",
+      i = "Box names must be unique so that arrows know where to go."
+    ))
+  }
+
+  is_cohort_box <- name %in% names(.data$data)
   if (is.null(label)) {
-    if (!name %in% names(.data$data)) {
-      stop(
-        "`label` is missing and \"", name, "\" is not a defined cohort. ",
-        "Name the box after a cohort to label it automatically, or ",
-        "supply `label`.",
-        call. = FALSE
-      )
+    if (!is_cohort_box) {
+      cli::cli_abort(c(
+        "{.arg label} is missing and {.val {name}} is not a defined cohort.",
+        i = "Name the box after a cohort to label it automatically, or
+             supply {.arg label}."
+      ))
+    }
+    if (is.null(.data$labels[[name]])) {
+      cli::cli_abort(c(
+        "Cohort {.val {name}} has no label to show in its box.",
+        i = "Add one with {.fn cohort_label}, or supply {.arg label}."
+      ))
     }
     label <- cohort_count_adorn(.data)[match(name, names(.data$data))]
+  } else {
+    if (!rlang::is_string(label)) {
+      cli::cli_abort("{.arg label} must be a single string.")
+    }
+    if (is_cohort_box) {
+      check_label_count(.data, name, label)
+    }
   }
 
   has_xy <- !is.null(x) && !is.null(y)
   has_row <- !is.null(row)
   if (has_xy && has_row) {
-    stop(
-      "Supply either `x` and `y` or `row`/`col` for a box, not both.",
-      call. = FALSE
+    cli::cli_abort(
+      "Supply either {.arg x} and {.arg y} or {.arg row}/{.arg col} for a
+      box, not both."
     )
   }
   if (!has_xy && !has_row) {
-    stop(
-      "A box needs a position: either `x` and `y` coordinates, ",
-      "or a `row` (with optional `col`) grid position.",
-      call. = FALSE
+    cli::cli_abort(
+      "A box needs a position: either {.arg x} and {.arg y} coordinates, or
+      a {.arg row} (with optional {.arg col}) grid position."
     )
+  }
+  if (has_row && !(is.numeric(row) && length(row) == 1 && is.finite(row))) {
+    cli::cli_abort("{.arg row} must be a single number.")
   }
 
   if (has_row) {
@@ -178,16 +203,20 @@ consort_stage_add <- function(
 ) {
   .data <- consort_start(.data)
 
-  if (!is.numeric(row) || !length(row) %in% 1:2) {
-    stop("`row` must be one row number, or two to span rows.", call. = FALSE)
+  if (!rlang::is_string(label)) {
+    cli::cli_abort("{.arg label} must be a single string.")
   }
-  if (!length(col) %in% 1:2) {
-    stop(
-      "`col` must be one column, or two to span columns.",
-      call. = FALSE
+  if (!is.numeric(row) || !length(row) %in% 1:2) {
+    cli::cli_abort(
+      "{.arg row} must be one row number, or two to span rows."
     )
   }
-  col <- vapply(as.list(col), resolve_col, numeric(1))
+  if (!length(col) %in% 1:2) {
+    cli::cli_abort("{.arg col} must be one column, or two to span columns.")
+  }
+  col <- vapply(
+    as.list(col), resolve_col, numeric(1), call = rlang::current_env()
+  )
   row_first <- min(row)
   row_last <- max(row)
   col_first <- min(col)
@@ -212,7 +241,7 @@ consort_stage_add <- function(
   .data
 }
 
-resolve_col <- function(col) {
+resolve_col <- function(col, call = rlang::caller_env()) {
   if (is.numeric(col) && length(col) == 1) {
     return(col)
   }
@@ -225,9 +254,40 @@ resolve_col <- function(col) {
       return(unname(resolved))
     }
   }
-  stop(
-    "`col` must be \"main\", \"side\", \"left\", \"margin\", or a single ",
-    "number.",
-    call. = FALSE
+  cli::cli_abort(
+    "{.arg col} must be {.val main}, {.val side}, {.val left},
+    {.val margin}, or a single number.",
+    call = call
   )
+}
+
+consort_box_names <- function(.data) {
+  elements <- .data$consort
+  if (!is.data.frame(elements)) {
+    return(character())
+  }
+  elements$name[elements$type == "box"]
+}
+
+# a hand-written label on a box named after a cohort: the first "n = ..." it
+# shows should be that cohort's count
+check_label_count <- function(.data, name, label) {
+  number <- "(?:[0-9]{1,3}(?:[,.\\s][0-9]{3})+|[0-9]+)"
+  shown <- regmatches(
+    label,
+    regexpr(paste0("(?<=n = |n=|n =|n= )", number), label, perl = TRUE)
+  )
+  if (!length(shown)) {
+    return(invisible())
+  }
+  shown <- as.numeric(gsub("[^0-9]", "", shown))
+  actual <- cohort_size(.data, .data$data[[name]])
+  if (!isTRUE(shown == actual)) {
+    cli::cli_warn(c(
+      "The label for box {.val {name}} shows n = {shown}, but cohort
+      {.val {name}} has {actual}.",
+      i = "Leave {.arg label} out to have the count filled in from the data."
+    ))
+  }
+  invisible()
 }

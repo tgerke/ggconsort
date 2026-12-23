@@ -42,18 +42,22 @@ test_that("consort_box_add() accepts a row/col grid position", {
 })
 
 test_that("consort_box_add() rejects ambiguous or missing positions", {
-  expect_error(
-    test_cohort() |> consort_box_add("a", 0, 10, "A", row = 1),
-    "not both"
-  )
-  expect_error(
-    test_cohort() |> consort_box_add("a", label = "A"),
-    "needs a position"
-  )
-  expect_error(
-    test_cohort() |> consort_box_add("a", row = 1, col = "middle", label = "A"),
-    "`col` must be"
-  )
+  expect_snapshot(error = TRUE, {
+    test_cohort() |> consort_box_add("a", 0, 10, "A", row = 1)
+    test_cohort() |> consort_box_add("a", label = "A")
+    test_cohort() |> consort_box_add("a", row = 1, col = "middle", label = "A")
+    test_cohort() |> consort_box_add("a", row = c(1, 2), label = "A")
+  })
+})
+
+test_that("consort_box_add() checks names and labels", {
+  expect_snapshot(error = TRUE, {
+    test_cohort() |> consort_box_add(c("a", "b"), row = 1, label = "A")
+    test_cohort() |> consort_box_add("a", row = 1, label = c("A", "B"))
+    test_cohort() |>
+      consort_box_add("a", row = 1, label = "A") |>
+      consort_box_add("a", row = 2, label = "Again")
+  })
 })
 
 test_that("consort_stage_add() stores badges and row spans", {
@@ -68,10 +72,10 @@ test_that("consort_stage_add() stores badges and row spans", {
   # create_consort_data() once every box position is known
   expect_equal(stage$col, -Inf)
   expect_equal(stage$angle, 90)
-  expect_error(
-    test_cohort() |> consort_stage_add("x", row = "one"),
-    "`row` must be"
-  )
+  expect_snapshot(error = TRUE, {
+    test_cohort() |> consort_stage_add("x", row = "one")
+    test_cohort() |> consort_stage_add(c("x", "y"), row = 1)
+  })
 })
 
 test_that("a vector `end` marks arrows as a T-split group", {
@@ -93,9 +97,44 @@ test_that("consort_box_add() labels boxes automatically from cohort names", {
   box <- consort$consort[consort$consort$type == "box", ]
   expect_equal(box$label, "Consented (n = 7)")
 
-  expect_error(
-    test_cohort() |> consort_box_add("mystery", row = 1),
-    "not a defined cohort"
+  # the source data is a cohort too
+  full <- test_cohort() |> consort_box_add(".full", row = 1)
+  expect_equal(full$consort$label, "Assessed for eligibility (n = 10)")
+})
+
+test_that("automatic labels need a cohort with a label", {
+  unlabeled <- dplyr::tibble(id = 1:3) |>
+    cohort_start() |>
+    cohort_define(first = .full |> dplyr::filter(id == 1))
+
+  expect_snapshot(error = TRUE, {
+    test_cohort() |> consort_box_add("mystery", row = 1)
+    unlabeled |> consort_box_add("first", row = 1)
+  })
+})
+
+test_that("a hand-written count that contradicts the cohort is flagged", {
+  expect_snapshot({
+    box <- test_cohort() |>
+      consort_box_add("consented", row = 1, label = "Consented (n = 9)")
+  })
+  expect_equal(box$consort$label, "Consented (n = 9)")
+
+  expect_no_warning(
+    test_cohort() |>
+      consort_box_add("consented", row = 1, label = "Consented (n=7, 70%)")
+  )
+  expect_no_warning(
+    test_cohort() |> consort_box_add("consented", row = 1, label = "Consented")
+  )
+  big <- dplyr::tibble(id = seq_len(1200)) |>
+    cohort_start("Assessed") |>
+    cohort_define(everyone = .full)
+  expect_no_warning(
+    consort_box_add(big, "everyone", row = 1, label = "All (n = 1,200)")
+  )
+  expect_no_warning(
+    consort_box_add(big, "everyone", row = 1, label = "All (n = 1 200)")
   )
 })
 
@@ -132,8 +171,8 @@ test_that("stage badges span columns and resolve the margin column", {
   expect_equal(stages$col[2], -2)
   expect_equal(stages$col2[2], -2)
 
-  expect_error(
-    test_cohort() |> consort_stage_add("x", row = 1, col = c(0, 1, 2)),
-    "span columns"
+  expect_snapshot(
+    error = TRUE,
+    test_cohort() |> consort_stage_add("x", row = 1, col = c(0, 1, 2))
   )
 })

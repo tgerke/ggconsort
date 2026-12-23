@@ -19,10 +19,7 @@ consort_for_plotting <- function() {
 }
 
 test_that("plotting a cohort without consort elements is an error", {
-  expect_error(
-    ggplot2::ggplot(test_cohort()),
-    "no diagram elements"
-  )
+  expect_snapshot(error = TRUE, ggplot2::ggplot(test_cohort()))
 })
 
 test_that("plot.ggconsort() returns a ggplot", {

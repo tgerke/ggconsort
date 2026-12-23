@@ -1,13 +1,9 @@
 test_that("create_consort_data() requires a ggconsort object", {
-  expect_error(
-    create_consort_data(mtcars),
-    "must be a ggconsort object"
-  )
-  # a cohort without any consort_*_add() calls is not enough
-  expect_error(
-    create_consort_data(test_cohort()),
-    "must be a ggconsort object"
-  )
+  expect_snapshot(error = TRUE, {
+    create_consort_data(mtcars)
+    # a cohort without any consort_*_add() calls is not enough
+    create_consort_data(test_cohort())
+  })
 })
 
 test_that("a box with several incoming arrows keeps a single row", {
@@ -104,27 +100,42 @@ test_that("boxes without arrows default to centered text", {
 })
 
 test_that("layout modes cannot be mixed", {
-  expect_error(
+  expect_snapshot(error = TRUE, {
     test_cohort() |>
       consort_box_add("a", row = 1, label = "A") |>
       consort_box_add("b", 0, 0, "B") |>
-      create_consort_data(),
-    "same layout"
-  )
-  expect_error(
+      create_consort_data()
     test_cohort() |>
       consort_box_add("a", 0, 10, "A") |>
       consort_stage_add("Stage", row = 1) |>
-      create_consort_data(),
-    "row/column layout"
-  )
-  expect_error(
+      create_consort_data()
     test_cohort() |>
       consort_box_add("a", row = 1, label = "A") |>
       consort_arrow_add(start_x = 0, start_y = 10, end = "a", end_side = "top") |>
-      create_consort_data(),
-    "not available in a row/column layout"
-  )
+      create_consort_data()
+  })
+})
+
+test_that("arrows and lines must connect boxes that exist", {
+  consort <- test_cohort() |>
+    consort_box_add("full", row = 1, label = "Assessed") |>
+    consort_box_add("consented", row = 2)
+
+  expect_snapshot(error = TRUE, {
+    consort |>
+      consort_arrow_add(start = "full", end = "consentd") |>
+      create_consort_data()
+    consort |>
+      consort_line_add(start = "nope", end = c("full", "also_nope")) |>
+      create_consort_data()
+    consort |>
+      consort_arrow_add(start = "full") |>
+      create_consort_data()
+    test_cohort() |>
+      consort_box_add("a", 0, 10, "A") |>
+      consort_arrow_add(start = "a", end_x = 5) |>
+      create_consort_data()
+  })
 })
 
 test_that("grid layouts pass rows, columns, and stages through", {
