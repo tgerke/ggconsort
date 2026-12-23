@@ -21,8 +21,8 @@ Description: Constructs CONSORT (Consolidated Standards of Reporting
     expressions and counted automatically, so box labels stay consistent
     with the underlying data; boxes are declared on a grid of rows and
     columns, and the layout is computed on the graphics device at draw
-    time. For the CONSORT statement, see Schulz, Altman, and Moher (2010)
-    <doi:10.1136/bmj.c332>.
+    time. For the CONSORT 2025 statement, see Hopewell et al. (2025)
+    <doi:10.1136/bmj-2024-081123>.
 License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true

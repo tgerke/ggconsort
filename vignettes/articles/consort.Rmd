@@ -1,5 +1,5 @@
 ---
-title: "A complete CONSORT diagram"
+title: "A complete CONSORT 2025 diagram"
 ---
 
 ```{r, include = FALSE}
@@ -13,17 +13,45 @@ knitr::opts_chunk$set(
 )
 ```
 
-The [CONSORT statement](https://www.consort-spirit.org/) asks trial reports
-to show participant flow through four stages: Enrollment, Allocation,
-Follow-up, and Analysis. The README example stops at allocation; this article
-builds the full four-stage template.
+The [CONSORT 2025 statement](https://doi.org/10.1136/bmj-2024-081123)
+replaces CONSORT 2010 and asks every report of a randomized trial for a
+diagram of participant flow. For each group, the diagram gives the numbers
+randomly assigned, receiving the intended intervention, and analyzed for the
+primary outcome (item 22a), along with losses and exclusions after
+randomization and the reasons for them (item 22b). The README example stops
+at allocation. This article builds the whole diagram.
+
+## What the diagram has to show
+
+The [explanation and elaboration
+paper](https://doi.org/10.1136/bmj-2024-081124) lists the counts for each
+stage. The statement recommends a diagram but prescribes no format, so the
+layout and styling are yours to choose.
+
+| Stage | Participants counted | Losses to report, with reasons |
+|---|---|---|
+| Enrollment | Assessed for eligibility | Did not meet the criteria, or declined |
+| Randomization | Randomly assigned | |
+| Allocation | Received the intervention as allocated, by group | Did not receive it |
+| Follow-up | Completed the intervention and follow-up, by group | Discontinued the intervention; lost to follow-up for the primary outcome |
+| Analysis | Analyzed for the primary outcome, by group | Excluded from that analysis |
+
+Discontinuing the intervention and being lost to follow-up are separate
+lines because they are different events. A participant can stop treatment
+and still be followed for the outcome.
+
+The official template uses British spellings ("Randomised", "Analysed",
+"Enrolment"). The labels below use American ones. Either is fine.
 
 ## Stage 1: count the cohorts
 
 `trial_data` ships with ggconsort: 1,200 patients screened for a randomized
-trial of Drug A versus Drug B, with exclusion, follow-up, and analysis
-indicators. Every box in the diagram is a cohort, so we define them all up
-front — including the per-arm follow-up and analysis subsets.
+trial of Drug A versus Drug B. Naming the `id` column in `cohort_start()`
+makes every count a number of patients, whatever the shape of the data.
+
+Every number in the diagram is a cohort, so the per-arm subsets are defined
+here too. The reasons are not: they come from the reason columns when the
+boxes are built.
 
 ```{r cohorts, message = FALSE}
 library(ggconsort)
@@ -31,7 +59,7 @@ library(dplyr)
 
 study_cohorts <-
   trial_data |>
-  cohort_start("Assessed for eligibility") |>
+  cohort_start("Assessed for eligibility", id = id) |>
   cohort_define(
     consented = .full |> filter(declined != 1),
     chemonaive = consented |> filter(prior_chemo != 1),
@@ -41,33 +69,39 @@ study_cohorts <-
     excluded_chemo = anti_join(consented, chemonaive, by = "id"),
     excluded_mets = anti_join(chemonaive, randomized, by = "id"),
     arm_a = randomized |> filter(treatment == "Drug A"),
-    arm_b = randomized |> filter(treatment == "Drug B"),
-    arm_a_lost = arm_a |> filter(lost_to_followup == 1),
+    arm_a_received = arm_a |> filter(not_received == 0),
+    arm_a_not_received = arm_a |> filter(not_received == 1),
     arm_a_discontinued = arm_a |> filter(discontinued == 1),
-    arm_b_lost = arm_b |> filter(lost_to_followup == 1),
-    arm_b_discontinued = arm_b |> filter(discontinued == 1),
-    arm_a_analyzed = arm_a |> filter(not_analyzed != 1),
+    arm_a_lost = arm_a |> filter(lost_to_followup == 1),
+    arm_a_analyzed = arm_a |> filter(not_analyzed == 0),
     arm_a_not_analyzed = arm_a |> filter(not_analyzed == 1),
-    arm_b_analyzed = arm_b |> filter(not_analyzed != 1),
+    arm_b = randomized |> filter(treatment == "Drug B"),
+    arm_b_received = arm_b |> filter(not_received == 0),
+    arm_b_not_received = arm_b |> filter(not_received == 1),
+    arm_b_discontinued = arm_b |> filter(discontinued == 1),
+    arm_b_lost = arm_b |> filter(lost_to_followup == 1),
+    arm_b_analyzed = arm_b |> filter(not_analyzed == 0),
     arm_b_not_analyzed = arm_b |> filter(not_analyzed == 1)
   ) |>
   cohort_label(
-    consented = "Consented",
-    chemonaive = "Chemotherapy naive",
     randomized = "Randomized",
     excluded = "Excluded",
     excluded_declined = "Declined to participate",
     excluded_chemo = "Prior chemotherapy",
     excluded_mets = "Bone metastasis",
-    arm_a = "Allocated to arm A",
-    arm_b = "Allocated to arm B",
-    arm_a_lost = "Lost to follow-up",
+    arm_a = "Allocated to Drug A",
+    arm_a_received = "Received allocated intervention",
+    arm_a_not_received = "Did not receive allocated intervention",
     arm_a_discontinued = "Discontinued intervention",
-    arm_b_lost = "Lost to follow-up",
-    arm_b_discontinued = "Discontinued intervention",
-    arm_a_analyzed = "Analysed",
+    arm_a_lost = "Lost to follow-up for primary outcome",
+    arm_a_analyzed = "Analyzed for primary outcome",
     arm_a_not_analyzed = "Excluded from analysis",
-    arm_b_analyzed = "Analysed",
+    arm_b = "Allocated to Drug B",
+    arm_b_received = "Received allocated intervention",
+    arm_b_not_received = "Did not receive allocated intervention",
+    arm_b_discontinued = "Discontinued intervention",
+    arm_b_lost = "Lost to follow-up for primary outcome",
+    arm_b_analyzed = "Analyzed for primary outcome",
     arm_b_not_analyzed = "Excluded from analysis"
   )
 ```
@@ -75,75 +109,107 @@ study_cohorts <-
 ## Stage 2: lay out the diagram
 
 A box named after a cohort labels itself with that cohort's label and count,
-so most boxes need nothing but a name and a grid position. Two label helpers
-cover the rest: `cohort_count_bullets()` builds header-plus-bullets boxes
-(the exclusion reasons), and `cohort_count_adorn()` pasted with `<br>` builds
-plain multi-line boxes (the follow-up boxes, which have no header line in the
-CONSORT template).
+so single-count boxes need only a name and a grid position. The boxes that
+hold several lines are built from two helpers:
 
-The stage badges — Enrollment, Allocation, Follow-up, Analysis — go in the
-left margin. That's the `consort_stage_add()` default: a `"margin"` column
-just left of the leftmost box.
+* `cohort_count_adorn()` returns one "label (n = count)" line per cohort.
+* `cohort_count_bullets()` returns a header line with bullets under it. The
+  bullets are either further cohorts, or the values of a reason column given
+  as `.by`. Reasons counted this way always add up to their header.
+
+Lines are joined with `<br>`.
 
 ```{r consort}
+box_lines <- function(...) paste(c(...), collapse = "<br>")
+
 study_consort <- study_cohorts |>
+  consort_box_add(".full", row = 1) |>
   consort_box_add(
-    "full", row = 1, label = cohort_count_adorn(study_cohorts, .full)
-  ) |>
-  consort_box_add(
-    "excluded", row = 2, col = "side",
+    "exclusions", row = 2, col = "side",
     label = cohort_count_bullets(
       study_cohorts, excluded,
       excluded_declined, excluded_chemo, excluded_mets
     )
   ) |>
   consort_box_add("randomized", row = 3) |>
-  consort_box_add("arm_a", row = 4, col = -1) |>
-  consort_box_add("arm_b", row = 4, col = 1) |>
+  # Allocation
   consort_box_add(
-    "arm_a_followup", row = 5, col = -1,
-    label = paste(
-      cohort_count_adorn(study_cohorts, arm_a_lost, arm_a_discontinued),
-      collapse = "<br>"
+    "arm_a", row = 4, col = -1,
+    label = box_lines(
+      cohort_count_adorn(study_cohorts, arm_a, arm_a_received),
+      cohort_count_bullets(
+        study_cohorts, arm_a_not_received, .by = not_received_reason
+      )
     )
   ) |>
   consort_box_add(
-    "arm_b_followup", row = 5, col = 1,
-    label = paste(
-      cohort_count_adorn(study_cohorts, arm_b_lost, arm_b_discontinued),
-      collapse = "<br>"
+    "arm_b", row = 4, col = 1,
+    label = box_lines(
+      cohort_count_adorn(study_cohorts, arm_b, arm_b_received),
+      cohort_count_bullets(
+        study_cohorts, arm_b_not_received, .by = not_received_reason
+      )
+    )
+  ) |>
+  # Follow-up
+  consort_box_add(
+    "followup_a", row = 5, col = -1,
+    label = box_lines(
+      cohort_count_bullets(
+        study_cohorts, arm_a_discontinued, .by = discontinued_reason
+      ),
+      cohort_count_bullets(
+        study_cohorts, arm_a_lost, .by = lost_to_followup_reason
+      )
     )
   ) |>
   consort_box_add(
-    "arm_a_analyzed", row = 6, col = -1,
-    label = cohort_count_bullets(
-      study_cohorts, arm_a_analyzed, arm_a_not_analyzed
+    "followup_b", row = 5, col = 1,
+    label = box_lines(
+      cohort_count_bullets(
+        study_cohorts, arm_b_discontinued, .by = discontinued_reason
+      ),
+      cohort_count_bullets(
+        study_cohorts, arm_b_lost, .by = lost_to_followup_reason
+      )
+    )
+  ) |>
+  # Analysis
+  consort_box_add(
+    "analysis_a", row = 6, col = -1,
+    label = box_lines(
+      cohort_count_adorn(study_cohorts, arm_a_analyzed),
+      cohort_count_bullets(
+        study_cohorts, arm_a_not_analyzed, .by = not_analyzed_reason
+      )
     )
   ) |>
   consort_box_add(
-    "arm_b_analyzed", row = 6, col = 1,
-    label = cohort_count_bullets(
-      study_cohorts, arm_b_analyzed, arm_b_not_analyzed
+    "analysis_b", row = 6, col = 1,
+    label = box_lines(
+      cohort_count_adorn(study_cohorts, arm_b_analyzed),
+      cohort_count_bullets(
+        study_cohorts, arm_b_not_analyzed, .by = not_analyzed_reason
+      )
     )
   ) |>
-  consort_arrow_add(start = "full", end = "randomized") |>
-  consort_arrow_add(start = "full", end = "excluded") |>
+  consort_arrow_add(start = ".full", end = "randomized") |>
+  consort_arrow_add(start = ".full", end = "exclusions") |>
   consort_arrow_add(start = "randomized", end = c("arm_a", "arm_b")) |>
-  consort_arrow_add(start = "arm_a", end = "arm_a_followup") |>
-  consort_arrow_add(start = "arm_b", end = "arm_b_followup") |>
-  consort_arrow_add(start = "arm_a_followup", end = "arm_a_analyzed") |>
-  consort_arrow_add(start = "arm_b_followup", end = "arm_b_analyzed") |>
+  consort_arrow_add(start = "arm_a", end = "followup_a") |>
+  consort_arrow_add(start = "arm_b", end = "followup_b") |>
+  consort_arrow_add(start = "followup_a", end = "analysis_a") |>
+  consort_arrow_add(start = "followup_b", end = "analysis_b") |>
   consort_stage_add("Enrollment", row = c(1, 3)) |>
   consort_stage_add("Allocation", row = 4) |>
   consort_stage_add("Follow-up", row = 5) |>
   consort_stage_add("Analysis", row = 6)
 ```
 
-`equal_columns = TRUE` draws every box in a column at the width of the
-column's widest box, matching the uniform-width boxes of the official
-template.
+The stage labels go in the left margin, which is where `consort_stage_add()`
+puts them unless told otherwise.
 
-```{r consort-plot, fig.alt = "CONSORT diagram with four stages: 1,200 patients assessed for eligibility, 262 excluded, 938 randomized and allocated 469 each to arms A and B, with per-arm follow-up (lost to follow-up, discontinued) and analysis (analysed, excluded from analysis) boxes"}
+```{r consort-plot, fig.alt = "CONSORT 2025 flow diagram of a two-arm trial. Enrollment: 1,200 assessed for eligibility, 262 excluded, 938 randomized. Allocation: 469 allocated to each of Drug A and Drug B, with the numbers who did and did not receive the intervention. Follow-up: numbers who discontinued the intervention and who were lost to follow-up for the primary outcome, with reasons. Analysis: 457 and 462 analyzed for the primary outcome, with reasons for exclusion."}
 library(ggplot2)
 
 study_consort |>
@@ -152,7 +218,11 @@ study_consort |>
   theme_consort()
 ```
 
-At analysis time, the analysis populations are one `cohort_pull()` away:
+## The analysis populations
+
+The cohorts behind the boxes are ordinary data frames, so the population
+analyzed for the primary outcome in each arm is the same object the diagram
+counted:
 
 ```{r pull}
 study_cohorts |>

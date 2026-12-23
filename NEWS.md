@@ -1,3 +1,64 @@
+# ggconsort (development version)
+
+## Breaking changes
+
+* `cohort_define()` errors when a definition reuses the name of an existing
+  cohort. Redefining used to replace the cohort, and its count, without a
+  message.
+
+* Plotting errors when an arrow or line names a box that does not exist. The
+  edge used to be left out of the figure without a message. Duplicate box
+  names and edges with no start or end are errors too.
+
+* `consort_box_add()` errors when a box named after a cohort has neither a
+  `label` argument nor a cohort label, instead of drawing " (n = 938)".
+
+## New features
+
+* `cohort_start()` gains an `id` argument naming the column that identifies a
+  participant. With it, every count is a number of distinct ids, so data with
+  several rows per participant is counted correctly, and `cohort_define()`
+  checks that each cohort keeps the id column and stays within the source
+  data.
+
+* `cohort_count_bullets()` gains `.by`, which takes the bullets from a reason
+  column in the header cohort ("Adverse event (n = 9)", ...) so a box can
+  give reasons without one cohort per reason. The bullets always add up to
+  the header; missing reasons are shown as `.missing`.
+
+* `consort_box_add()` warns when a hand-written `label` on a box named after
+  a cohort shows a count that differs from the cohort's.
+
+* `trial_data` gains `not_received` and a reason column for each loss
+  (`not_received_reason`, `discontinued_reason`, `lost_to_followup_reason`,
+  `not_analyzed_reason`), which is what the CONSORT 2025 flow diagram
+  reports. The existing columns are unchanged.
+
+* Errors are raised with cli and name the function and argument at fault.
+
+## Bug fixes
+
+* A grouped definition in `cohort_define()` names its per-group cohorts
+  `<cohort>.<group>` (for example `arm.drug_a`), as intended. They were
+  named `.Drug_A`.
+
+* `cohort_define()` evaluates definitions in the calling environment, so
+  they can use variables local to a function.
+
+* `cohort_count_adorn()` shows a cohort without a label under its name
+  instead of "NA" or an empty string.
+
+* `cohort_pull()` and `cohort_select()` check that they were given a
+  ggconsort cohort.
+
+## Documentation
+
+* The package now follows the CONSORT 2025 statement (Hopewell et al.,
+  2025), which replaces CONSORT 2010. The CONSORT article builds the 2025
+  flow diagram: receipt of the allocated intervention, discontinuation and
+  loss to follow-up for the primary outcome as separate lines, the number
+  analyzed for the primary outcome, and a reason for every loss.
+
 # ggconsort 0.4.1
 
 * CRAN submission: polished `Description` field, fixed a dead CONSORT
