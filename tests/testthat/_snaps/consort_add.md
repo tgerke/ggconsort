@@ -1,3 +1,26 @@
+# arrows and lines check their arguments
+
+    Code
+      consort_arrow_add(consort, start = 1, end = "b")
+    Condition
+      Error in `consort_arrow_add()`:
+      ! `start` must be the name of a box, not a number.
+    Code
+      consort_line_add(consort, start = "a", end = TRUE)
+    Condition
+      Error in `consort_line_add()`:
+      ! `end` must be the name of a box, not `TRUE`.
+    Code
+      consort_arrow_add(consort, start = c("a", "b"), end = c("a", "b"))
+    Condition
+      Error in `consort_arrow_add()`:
+      ! Only one of `start` and `end` can name several boxes.
+    Code
+      consort_arrow_add(consort, start = "a", end = "b", end_side = "above")
+    Condition
+      Error in `consort_arrow_add()`:
+      ! `end_side` must be one of "left", "right", "top", or "bottom".
+
 # consort_box_add() rejects ambiguous or missing positions
 
     Code
@@ -9,12 +32,17 @@
       consort_box_add(test_cohort(), "a", label = "A")
     Condition
       Error in `consort_box_add()`:
-      ! A box needs a position: either `x` and `y` coordinates, or a `row` (with optional `col`) grid position.
+      ! A box needs a position: a `row`, with an optional `col`.
     Code
       consort_box_add(test_cohort(), "a", row = 1, col = "middle", label = "A")
     Condition
       Error in `consort_box_add()`:
-      ! `col` must be "main", "side", "left", "margin", or a single number.
+      ! `col` must be "main", "side", "left", or a single number.
+    Code
+      consort_box_add(test_cohort(), "a", row = 1, col = "margin", label = "A")
+    Condition
+      Error in `consort_box_add()`:
+      ! `col` must be "main", "side", "left", or a single number.
     Code
       consort_box_add(test_cohort(), "a", row = c(1, 2), label = "A")
     Condition
@@ -53,6 +81,16 @@
     Condition
       Error in `consort_stage_add()`:
       ! `label` must be a single string.
+    Code
+      consort_stage_add(test_cohort(), "x", row = 1, angle = "vertical")
+    Condition
+      Error in `consort_stage_add()`:
+      ! `angle` must be a single number.
+    Code
+      consort_stage_add(test_cohort(), "x", row = 1, col = "middle")
+    Condition
+      Error in `consort_stage_add()`:
+      ! `col` must be "main", "side", "left", "margin", or a single number.
 
 # automatic labels need a cohort with a label
 

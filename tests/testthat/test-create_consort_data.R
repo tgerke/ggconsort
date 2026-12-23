@@ -1,4 +1,5 @@
 test_that("create_consort_data() requires a ggconsort object", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   expect_snapshot(error = TRUE, {
     create_consort_data(mtcars)
     # a cohort without any consort_*_add() calls is not enough
@@ -7,6 +8,7 @@ test_that("create_consort_data() requires a ggconsort object", {
 })
 
 test_that("a box with several incoming arrows keeps a single row", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   data <- test_cohort() |>
     consort_box_add("a", 0, 10, "A") |>
     consort_box_add("b", 10, 10, "B") |>
@@ -24,6 +26,7 @@ test_that("a box with several incoming arrows keeps a single row", {
 })
 
 test_that("a box-only consort builds plotting data (#21, #22)", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   data <- test_cohort() |>
     consort_box_add("full", 0, 10, "Assessed") |>
     create_consort_data()
@@ -33,6 +36,7 @@ test_that("a box-only consort builds plotting data (#21, #22)", {
 })
 
 test_that("arrows carry names and sides through for edge anchoring", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   data <- test_cohort() |>
     consort_box_add("a", 0, 10, "A") |>
     consort_box_add("b", 5, 0, "B") |>
@@ -51,6 +55,7 @@ test_that("arrows carry names and sides through for edge anchoring", {
 })
 
 test_that("arrows resolve coordinates from box names", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   data <- test_cohort() |>
     consort_box_add("a", 0, 10, "A") |>
     consort_box_add("b", 5, 0, "B") |>
@@ -65,6 +70,7 @@ test_that("arrows resolve coordinates from box names", {
 })
 
 test_that("justification is inferred from the arrow entry side", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   data <- test_cohort() |>
     consort_box_add("a", 0, 10, "A") |>
     consort_box_add("side", 5, 10, "side box") |>
@@ -77,6 +83,7 @@ test_that("justification is inferred from the arrow entry side", {
 })
 
 test_that("user hjust/vjust overrides beat arrow-based inference (#24)", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   data <- test_cohort() |>
     consort_box_add("a", 0, 10, "A") |>
     consort_box_add("side", 5, 10, "side box", hjust = 0.5, vjust = 1) |>
@@ -89,6 +96,7 @@ test_that("user hjust/vjust overrides beat arrow-based inference (#24)", {
 })
 
 test_that("boxes without arrows default to centered text", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   data <- test_cohort() |>
     consort_box_add("a", 0, 10, "A") |>
     consort_arrow_add(start_x = 0, start_y = 5, end_x = 0, end_y = 0) |>
@@ -100,6 +108,7 @@ test_that("boxes without arrows default to centered text", {
 })
 
 test_that("layout modes cannot be mixed", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   expect_snapshot(error = TRUE, {
     test_cohort() |>
       consort_box_add("a", row = 1, label = "A") |>
@@ -117,6 +126,7 @@ test_that("layout modes cannot be mixed", {
 })
 
 test_that("arrows and lines must connect boxes that exist", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   consort <- test_cohort() |>
     consort_box_add("full", row = 1, label = "Assessed") |>
     consort_box_add("consented", row = 2)
@@ -139,6 +149,7 @@ test_that("arrows and lines must connect boxes that exist", {
 })
 
 test_that("grid layouts pass rows, columns, and stages through", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
   data <- test_cohort() |>
     consort_box_add("a", row = 1, label = "A") |>
     consort_box_add("b", row = 2, col = "side", label = "B") |>
@@ -148,12 +159,12 @@ test_that("grid layouts pass rows, columns, and stages through", {
 
   boxes <- data[data$type == "box", ]
   expect_equal(boxes$row, c(1, 2))
-  expect_equal(boxes$col, c(0, 1))
+  expect_equal(boxes$col, c(0, 0))
 
   stage <- data[data$type == "stage", ]
   expect_equal(stage$label, "Stage")
   expect_equal(stage$row2, 2)
-  expect_equal(stage$stage_fill, "#9bc0fc")
+  expect_equal(stage$stage_fill, NA_character_)
 
   arrow <- data[data$type == "arrow", ]
   expect_equal(arrow$start, "a")

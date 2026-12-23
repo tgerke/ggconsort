@@ -1,7 +1,7 @@
 Package: ggconsort
 Type: Package
 Title: Create CONSORT Diagrams
-Version: 0.4.1
+Version: 0.4.1.9000
 Authors@R:
     c(person(given = "Travis",
              family = "Gerke",
@@ -30,17 +30,17 @@ Imports:
     cli,
     dplyr,
     ggplot2 (>= 3.4.0),
-    ggtext,
     glue,
+    grDevices,
     grid,
-    gridtext,
     lifecycle,
-    purrr,
     rlang,
-    tidyselect
+    stats,
+    tidyselect,
+    utils
 Roxygen: list(markdown = TRUE)
 Suggests:
-    palmerpenguins,
+    ggtext,
     testthat (>= 3.0.0),
     vdiffr
 Config/testthat/edition: 3
