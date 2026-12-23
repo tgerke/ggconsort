@@ -30,8 +30,9 @@ A ggplot2 layer or list of layers.
 \description{
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
 
-These layers predate \code{\link[=geom_consort]{geom_consort()}}, which replaces all three. They
-draw from explicit \code{x}/\code{y} coordinates only, anchor arrows at box centers,
-and shift each box by its text justification.
+These layers predate \code{\link[=geom_consort]{geom_consort()}}, which draws boxes, arrows, and
+lines in one layer. They draw from explicit \code{x}/\code{y} coordinates only,
+anchor arrows at box centers, and shift each box by its text
+justification. For a line in a diagram, use \code{\link[=consort_line_add]{consort_line_add()}}.
 }
 \keyword{internal}

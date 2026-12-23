@@ -55,3 +55,31 @@ test_that("x/y diagrams are read from the top down", {
     )
   )
 })
+
+test_that("a header bar is read in its place, before the boxes under it", {
+  consort <- test_cohort() |>
+    consort_box_add("consented", row = 1) |>
+    consort_box_add("excluded", row = 1, col = "side") |>
+    consort_stage_add(
+      "Identification of studies", row = 0, col = c("main", "side"),
+      fill = "gold"
+    ) |>
+    consort_stage_add("Screening", row = 1, angle = 90)
+
+  expect_equal(
+    consort_alt_text(consort),
+    paste(
+      "Flow diagram.",
+      "Identification of studies.",
+      "Screening: Consented (n = 7).",
+      "Declined to participate (n = 3)."
+    )
+  )
+})
+
+test_that("consort_alt_text() needs a diagram", {
+  expect_snapshot(error = TRUE, {
+    consort_alt_text(test_cohort())
+    consort_alt_text(mtcars)
+  })
+})

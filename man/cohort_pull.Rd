@@ -12,7 +12,8 @@ cohort_pull(.data, ...)
 \item{...}{The cohort to pull as an unquoted expression}
 }
 \value{
-A tibble for a single cohort
+A tibble for a single cohort, or a named list of tibbles when
+several are selected.
 }
 \description{
 Pull a single tibble from a \code{ggconsort_cohort} object,

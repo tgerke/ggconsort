@@ -14,9 +14,9 @@ ggconsort draws participant flow diagrams with ggplot2: the
 [CONSORT](https://www.consort-spirit.org/) diagram of a randomized
 trial, the attrition diagram of a cohort study, or a PRISMA diagram.
 
-Every number in a diagram is the size of a cohort, a data frame that
+Every number in a diagram is counted from a cohort, a data frame that
 ggconsort keeps with the diagram. The counts are computed from your
-data, and the participants you analyze are the ones you drew.
+data, and the same data frames are there for the analysis.
 
 There are three ways to work, from least to most control:
 
@@ -43,7 +43,7 @@ pak::pak("tgerke/ggconsort")
 
 ## A randomized trial
 
-`trial_data` is a simulated dataset that ships with ggconsort: 1200
+`trial_data` is a simulated dataset that ships with ggconsort: 1,200
 patients who were approached about a trial comparing Drug A to Drug B,
 with one row per patient.
 
@@ -101,7 +101,8 @@ figure uses it for its width and height, and `consort_alt_text()` for
 its alt text, so neither can fall out of step with the data.
 `consort_save()` writes a diagram to a file at that size.
 
-The result also holds a labeled cohort for every count:
+The result also holds the cohorts behind the counts, each with its
+label:
 
 ``` r
 summary(study)
@@ -181,8 +182,9 @@ screening
 <img src="man/figures/README-flow-plot-1.png" alt="Flow diagram. Assessed for eligibility (n = 1,200). Declined to participate (n = 59). Consented (n = 1,141). Not eligible (n = 203): Prior chemotherapy (n = 113); Bone metastasis (n = 90). Eligible (n = 938)." width="100%" />
 
 The two parts of a step always add up to the cohort they came from. A
-condition that is `NA` for a participant is an error, where
-`dplyr::filter()` would drop them from the diagram without a word.
+condition that is `NA` for a participant who has not already been
+excluded is an error, where `dplyr::filter()` would drop them from the
+diagram without a word.
 
 ## Full control
 
@@ -196,9 +198,9 @@ them for a PRISMA 2020 diagram.
 ## Styling
 
 `geom_consort()` sets fonts, colors, corner radius, and spacing, and
-`consort_box_add()` can override the colors of a single box. Its `style`
-argument switches between the default look and `"classic"`, which
-follows the official CONSORT template.
+`consort_box_add()` can override the colors of a single box. The `style`
+argument of `geom_consort()` switches between the default look and
+`"classic"`, which follows the official CONSORT template.
 
 ``` r
 plot(screening, style = "classic")

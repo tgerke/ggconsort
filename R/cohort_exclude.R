@@ -180,6 +180,7 @@ reasons_from_formulas <- function(formulas, data, id, env = NULL,
     unknown <- open & required & is.na(condition)
     if (any(unknown)) {
       n <- count_units(data, unknown, id)
+      unit <- unit_word(id)
       question <- if (is.null(arg)) {
         "whether they are excluded"
       } else {
@@ -187,10 +188,10 @@ reasons_from_formulas <- function(formulas, data, id, env = NULL,
       }
       cli::cli_abort(
         c(
-          "{.code {shown}} is {.code NA} for {n} participant{?s}, so the
-          data doesn't say {question}.",
-          i = "Decide in the condition, e.g. with {.fn is.na} or
-               {.code %in%}."
+          "{.code {shown}} is {.code NA} for {n} {unit}{cli::qty(n)}{?s}, so
+          the data doesn't say {question}.",
+          i = "Decide what happens to them in the condition, e.g. with
+               {.fn is.na} or {.code %in%}."
         ),
         call = call
       )
@@ -231,9 +232,10 @@ reasons_from_values <- function(values, data, id, arg,
     unknown <- rows & is.na(values)
     if (any(unknown)) {
       n <- count_units(data, unknown, id)
+      unit <- unit_word(id)
       cli::cli_abort(
-        "{.arg {arg}} is {.code NA} for {n} participant{?s}, so the data
-        doesn't say whether it applies to them.",
+        "{.arg {arg}} is {.code NA} for {n} {unit}{cli::qty(n)}{?s}, so the
+        data doesn't say whether it applies to them.",
         call = call
       )
     }
@@ -271,7 +273,7 @@ check_one_per_participant <- function(reason, data, id, what, call) {
   if (split > 0) {
     cli::cli_abort(
       c(
-        "{what} must give one answer per participant.",
+        "{what} must give one value per participant.",
         x = "{split} value{?s} of {.code {id}} {?has/have} rows that
              disagree."
       ),
@@ -283,4 +285,9 @@ check_one_per_participant <- function(reason, data, id, what, call) {
 
 count_units <- function(data, rows, id) {
   if (is.null(id)) sum(rows) else dplyr::n_distinct(data[[id]][rows])
+}
+
+# what count_units() counts: without an id, all that is known is rows
+unit_word <- function(id) {
+  if (is.null(id)) "row" else "participant"
 }

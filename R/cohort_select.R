@@ -14,7 +14,7 @@
 #' @examples
 #' cohorts <-
 #'   trial_data |>
-#'   cohort_start("Assessed for eligibility") |>
+#'   cohort_start("Assessed for eligibility", id = id) |>
 #'   cohort_define(
 #'     consented = .full |> dplyr::filter(declined != 1),
 #'     treatment_a = consented |> dplyr::filter(treatment == "Drug A"),

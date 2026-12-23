@@ -15,8 +15,9 @@ A single string.
 \description{
 Builds a text alternative for a diagram from the same labels and counts
 that are drawn, so the description can't drift from the figure. Boxes are
-read row by row and left to right, under the stage label that covers
-them.
+read row by row and left to right. A stage label in the margin introduces
+the rows it covers, and one placed among the boxes, such as a header bar,
+is read in its place.
 }
 \details{
 \code{\link[ggplot2:ggplot]{ggplot2::ggplot()}} sets this text as the plot's alt text for \code{ggconsort}

@@ -2,9 +2,9 @@
 #'
 #' Builds the participant flow diagram of the CONSORT 2025 statement from
 #' participant-level data: enrollment, allocation to each arm, follow-up,
-#' and analysis, with the reasons behind every loss. It defines the cohorts,
-#' labels them, and lays out the boxes, arrows, and stage labels, for any
-#' number of arms.
+#' and analysis, with the reasons for each loss where the data records them.
+#' It defines the cohorts, labels them, and lays out the boxes, arrows, and
+#' stage labels, for any number of arms.
 #'
 #' @section What goes where:
 #' Each argument fills one part of the CONSORT 2025 template.
@@ -31,21 +31,22 @@
 #' * a column of reasons, which is missing or blank for participants who
 #'   were not affected;
 #' * a logical or 0/1 indicator, or an expression that gives one, such as
-#'   `FASFL != "Y"`. The diagram then shows the count without reasons;
+#'   `FASFL != "Y"` (the diagram then shows the count without reasons);
 #' * a vector of `condition ~ "reason"` formulas, tried in order as in
 #'   [dplyr::case_when()].
 #'
 #' Reasons from a factor are listed in the order of its levels, reasons from
 #' formulas in the order written, and others from most to least frequent.
 #'
-#' The four after `arm` are read for randomized participants only.
+#' `not_received`, `discontinued`, `lost`, and `not_analyzed` are read for
+#' randomized participants only.
 #' `excluded` covers the participants with no `arm`: one of them without a
 #' reason is counted under "Other reasons", and a reason for someone who has
 #' an `arm` is an error.
 #'
 #' @section The cohorts:
-#' The result holds a cohort for every count in the diagram, so the numbers
-#' drawn and the data analyzed can't differ. `randomized` and
+#' The result holds the cohorts behind the diagram, so an analysis can use
+#' the same data frames the diagram counted. `randomized` and
 #' `not_randomized` cover enrollment. For each arm there are `allocated`,
 #' `received`, `not_received`, `discontinued`, `lost`, `analyzed`, and
 #' `not_analyzed`, named with the arm in lower snake case after a dot:
@@ -211,9 +212,10 @@ consort_trial <- function(.data, arm, id = NULL, excluded = NULL,
     conflict <- randomized & !is.na(screening$reason)
     if (any(conflict)) {
       n <- count_units(.data, conflict, id)
+      unit <- unit_word(id)
       cli::cli_abort(c(
-        "{n} participant{?s} {?has/have} both an {.arg arm} and a reason
-        for exclusion.",
+        "{n} {unit}{cli::qty(n)}{?s} {?has/have} both an {.arg arm} and a
+        reason for exclusion.",
         i = "{.arg excluded} describes participants who were not randomized."
       ))
     }
@@ -243,11 +245,12 @@ consort_trial <- function(.data, arm, id = NULL, excluded = NULL,
     }
     count_units(.data, affected[[a]] & affected[[b]], id)
   }
-  if (both("not_received", "discontinued") > 0) {
+  n_both <- both("not_received", "discontinued")
+  if (n_both > 0) {
+    unit <- unit_word(id)
     cli::cli_warn(c(
-      "{both('not_received', 'discontinued')} participant{?s} {?is/are}
-      recorded both as not receiving the intervention and as discontinuing
-      it.",
+      "{n_both} {unit}{cli::qty(n_both)}{?s} {?is/are} recorded both as not
+      receiving the intervention and as discontinuing it.",
       i = "The diagram counts them in both lines."
     ))
   }

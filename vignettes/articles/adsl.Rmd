@@ -37,7 +37,7 @@ relabels that line to say what the variable holds.
 
 ## An example ADSL
 
-No ADSL ships with ggconsort, so this one is made from the randomized
+No ADSL ships with ggconsort. This one is made from the randomized
 patients of `trial_data`, with reasons in upper case as controlled
 terminology has them.
 
@@ -96,7 +96,8 @@ study
 Every subject in this ADSL was randomized, so the diagram starts at
 randomization. Screening numbers usually live outside ADSL. If you have them
 in the same data frame, with `ARM` missing for subjects who were not
-randomized, add `excluded` and the Enrollment stage is drawn too.
+randomized, the screening boxes are drawn too, and `excluded` gives the
+reasons for exclusion.
 
 An indicator gives a count without reasons. CONSORT asks for a reason for
 every exclusion from the analysis, so if your data records why a subject is
@@ -105,8 +106,8 @@ of the flag.
 
 ## Checking against the tables
 
-The cohorts behind the diagram are data frames, so its numbers can be
-checked against an independently programmed disposition table.
+Because the cohorts behind the diagram are data frames, its numbers can
+be checked against an independently programmed disposition table.
 
 ```{r summary}
 summary(study)

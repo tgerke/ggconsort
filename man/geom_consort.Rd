@@ -46,9 +46,9 @@ with the \code{fill} argument of \code{\link[=consort_box_add]{consort_box_add()
 \code{linewidth}. Arrows and lines match it in the \code{"minimal"} style and are
 a little lighter in \code{"classic"}.}
 
-\item{box_r}{Corner radius of the boxes. This and the other lengths below
-are multiples of \code{label_size}, so they keep their proportions when the
-text size changes.}
+\item{box_r}{Corner radius of the boxes. This, \code{box_padding}, \code{box_width},
+\code{row_gap}, and \code{col_gap} are multiples of \code{label_size}, so they keep
+their proportions when the text size changes.}
 
 \item{box_padding}{Space between a box's text and its border.}
 
@@ -78,7 +78,7 @@ A ggplot2 layer.
 The diagram is laid out when it is drawn, because that is when its text
 can be measured. Boxes are sized to their labels, rows and columns are
 separated by fixed gaps, and the result is centered in the plot. That
-gives every diagram a natural size, which \code{\link[=consort_size]{consort_size()}} reports and
+gives a row/column diagram a natural size, which \code{\link[=consort_size]{consort_size()}} reports and
 \code{\link[=consort_save]{consort_save()}} uses. On a device smaller than the natural size the whole
 diagram is scaled down to fit, text included, so nothing is clipped.
 }

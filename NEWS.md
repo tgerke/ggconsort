@@ -1,4 +1,4 @@
-# ggconsort (development version)
+# ggconsort 0.5.0
 
 This release follows the CONSORT 2025 statement, checks the counts it
 draws, and replaces the rendering engine. Several defaults change, so
@@ -27,9 +27,9 @@ diagrams made with 0.4.1 will look different.
   share a height.
 
 * Box labels are laid out by ggconsort and no longer by gridtext. Labels
-  support line breaks (`<br>` or a newline), bullets, indentation, and
-  `**bold**`. Other HTML and Markdown is not rendered: HTML tags are removed
-  with a warning.
+  support line breaks (`<br>` or a newline), bullets, indentation, and bold
+  (`**bold**` or `<b>`). Other HTML tags are removed with a warning, and
+  other Markdown is left as typed.
 
 * `consort_stage_add()` takes its look from the style. Its `fill` defaults
   to `NULL`; give a fill to force a filled badge.
@@ -62,17 +62,19 @@ diagrams made with 0.4.1 will look different.
 
 * New `consort_trial()` builds the CONSORT 2025 flow diagram of a randomized
   trial in one call, from participant-level data: enrollment, allocation to
-  any number of arms, follow-up, and analysis, with a reason for every loss.
-  It defines and labels a cohort for every count (for example
-  `analyzed.drug_a`), so the population analyzed is the one drawn.
+  any number of arms, follow-up, and analysis, with the reasons for each
+  loss where the data has them. It defines and labels the cohorts behind the
+  diagram (for example `analyzed.drug_a`), so an analysis can use the data
+  frames the diagram counted.
   `consort_labels()` sets the wording, including the British spelling of the
   official template.
 
 * New `cohort_exclude()` is one step of an attrition flow: it splits a
   cohort into those who remain and those excluded, with reasons given as
   `condition ~ "reason"` formulas or a reason column. A condition that is
-  `NA` is an error, where a `filter()` would drop the participant from the
-  diagram. New `consort_flow()` draws a chain of these steps.
+  `NA` for a participant still in the cohort is an error, where a `filter()`
+  would drop them from the diagram. New `consort_flow()` draws a chain of
+  these steps.
 
 * New `cohort_check()` asserts that cohorts defined by hand add up: nobody
   in two parts of a split, and nobody missing from all of them.

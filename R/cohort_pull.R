@@ -7,7 +7,8 @@
 #'
 #' @param ... The cohort to pull as an unquoted expression
 #'
-#' @return A tibble for a single cohort
+#' @return A tibble for a single cohort, or a named list of tibbles when
+#'   several are selected.
 #'
 #' @export
 #' @examples

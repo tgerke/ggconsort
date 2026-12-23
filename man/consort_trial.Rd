@@ -51,9 +51,9 @@ with \code{\link[=geom_consort]{geom_consort()}}.
 \description{
 Builds the participant flow diagram of the CONSORT 2025 statement from
 participant-level data: enrollment, allocation to each arm, follow-up,
-and analysis, with the reasons behind every loss. It defines the cohorts,
-labels them, and lays out the boxes, arrows, and stage labels, for any
-number of arms.
+and analysis, with the reasons for each loss where the data records them.
+It defines the cohorts, labels them, and lays out the boxes, arrows, and
+stage labels, for any number of arms.
 }
 \section{What goes where}{
 
@@ -83,7 +83,7 @@ each say which participants were affected and, ideally, why. Each can be:
 \item a column of reasons, which is missing or blank for participants who
 were not affected;
 \item a logical or 0/1 indicator, or an expression that gives one, such as
-\code{FASFL != "Y"}. The diagram then shows the count without reasons;
+\code{FASFL != "Y"} (the diagram then shows the count without reasons);
 \item a vector of \code{condition ~ "reason"} formulas, tried in order as in
 \code{\link[dplyr:case_when]{dplyr::case_when()}}.
 }
@@ -91,7 +91,8 @@ were not affected;
 Reasons from a factor are listed in the order of its levels, reasons from
 formulas in the order written, and others from most to least frequent.
 
-The four after \code{arm} are read for randomized participants only.
+\code{not_received}, \code{discontinued}, \code{lost}, and \code{not_analyzed} are read for
+randomized participants only.
 \code{excluded} covers the participants with no \code{arm}: one of them without a
 reason is counted under "Other reasons", and a reason for someone who has
 an \code{arm} is an error.
@@ -99,8 +100,8 @@ an \code{arm} is an error.
 
 \section{The cohorts}{
 
-The result holds a cohort for every count in the diagram, so the numbers
-drawn and the data analyzed can't differ. \code{randomized} and
+The result holds the cohorts behind the diagram, so an analysis can use
+the same data frames the diagram counted. \code{randomized} and
 \code{not_randomized} cover enrollment. For each arm there are \code{allocated},
 \code{received}, \code{not_received}, \code{discontinued}, \code{lost}, \code{analyzed}, and
 \code{not_analyzed}, named with the arm in lower snake case after a dot:

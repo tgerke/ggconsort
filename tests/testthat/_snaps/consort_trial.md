@@ -19,13 +19,13 @@
     Condition
       Error in `consort_trial()`:
       ! `gone == 1` is `NA` for 1 participant, so the data doesn't say whether `lost` applies to them.
-      i Decide in the condition, e.g. with `is.na()` or `%in%`.
+      i Decide what happens to them in the condition, e.g. with `is.na()` or `%in%`.
     Code
       consort_trial(dplyr::tibble(id = c(1, 1, 2), arm = c("A", "B", "A")), arm = arm,
       id = id)
     Condition
       Error in `consort_trial()`:
-      ! `arm` must give one answer per participant.
+      ! `arm` must give one value per participant.
       x 1 value of `id` has rows that disagree.
 
 # screening conditions only have to be known for those screened out
@@ -36,7 +36,7 @@
     Condition
       Error in `consort_trial()`:
       ! `fail == "age"` is `NA` for 1 participant, so the data doesn't say whether `excluded` applies to them.
-      i Decide in the condition, e.g. with `is.na()` or `%in%`.
+      i Decide what happens to them in the condition, e.g. with `is.na()` or `%in%`.
 
 # not receiving and discontinuing the intervention together is flagged
 

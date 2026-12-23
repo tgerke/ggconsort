@@ -24,7 +24,7 @@ knitr::opts_chunk$set(
 
 ggconsort draws participant flow diagrams with ggplot2: the [CONSORT](https://www.consort-spirit.org/) diagram of a randomized trial, the attrition diagram of a cohort study, or a PRISMA diagram.
 
-Every number in a diagram is the size of a cohort, a data frame that ggconsort keeps with the diagram. The counts are computed from your data, and the participants you analyze are the ones you drew.
+Every number in a diagram is counted from a cohort, a data frame that ggconsort keeps with the diagram. The counts are computed from your data, and the same data frames are there for the analysis.
 
 There are three ways to work, from least to most control:
 
@@ -45,7 +45,7 @@ pak::pak("tgerke/ggconsort")
 
 ## A randomized trial
 
-`trial_data` is a simulated dataset that ships with ggconsort: 1200 patients who were approached about a trial comparing Drug A to Drug B, with one row per patient.
+`trial_data` is a simulated dataset that ships with ggconsort: 1,200 patients who were approached about a trial comparing Drug A to Drug B, with one row per patient.
 
 ```{r trial_data}
 library(ggconsort)
@@ -80,7 +80,7 @@ study
 
 The diagram has a natural size, which `consort_size()` reports. This figure uses it for its width and height, and `consort_alt_text()` for its alt text, so neither can fall out of step with the data. `consort_save()` writes a diagram to a file at that size.
 
-The result also holds a labeled cohort for every count:
+The result also holds the cohorts behind the counts, each with its label:
 
 ```{r trial-cohorts}
 summary(study)
@@ -116,7 +116,7 @@ screening <- trial_data |>
 screening
 ```
 
-The two parts of a step always add up to the cohort they came from. A condition that is `NA` for a participant is an error, where `dplyr::filter()` would drop them from the diagram without a word.
+The two parts of a step always add up to the cohort they came from. A condition that is `NA` for a participant who has not already been excluded is an error, where `dplyr::filter()` would drop them from the diagram without a word.
 
 ## Full control
 
@@ -124,7 +124,7 @@ Underneath both of these are verbs for defining cohorts with any dplyr code and 
 
 ## Styling
 
-`geom_consort()` sets fonts, colors, corner radius, and spacing, and `consort_box_add()` can override the colors of a single box. Its `style` argument switches between the default look and `"classic"`, which follows the official CONSORT template.
+`geom_consort()` sets fonts, colors, corner radius, and spacing, and `consort_box_add()` can override the colors of a single box. The `style` argument of `geom_consort()` switches between the default look and `"classic"`, which follows the official CONSORT template.
 
 ```{r classic, fig.width = consort_size(screening, style = "classic")[["width"]], fig.height = consort_size(screening, style = "classic")[["height"]], fig.alt = consort_alt_text(screening)}
 plot(screening, style = "classic")

@@ -8,7 +8,7 @@
 #' The diagram is laid out when it is drawn, because that is when its text
 #' can be measured. Boxes are sized to their labels, rows and columns are
 #' separated by fixed gaps, and the result is centered in the plot. That
-#' gives every diagram a natural size, which [consort_size()] reports and
+#' gives a row/column diagram a natural size, which [consort_size()] reports and
 #' [consort_save()] uses. On a device smaller than the natural size the whole
 #' diagram is scaled down to fit, text included, so nothing is clipped.
 #'
@@ -49,9 +49,9 @@
 #' @param linewidth Width of the box borders, in the units ggplot2 uses for
 #'   `linewidth`. Arrows and lines match it in the `"minimal"` style and are
 #'   a little lighter in `"classic"`.
-#' @param box_r Corner radius of the boxes. This and the other lengths below
-#'   are multiples of `label_size`, so they keep their proportions when the
-#'   text size changes.
+#' @param box_r Corner radius of the boxes. This, `box_padding`, `box_width`,
+#'   `row_gap`, and `col_gap` are multiples of `label_size`, so they keep
+#'   their proportions when the text size changes.
 #' @param box_padding Space between a box's text and its border.
 #' @param box_width The widest a box's text may be before it wraps onto
 #'   another line. Use `Inf` to never wrap.

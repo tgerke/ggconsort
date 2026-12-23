@@ -1,7 +1,7 @@
 Package: ggconsort
 Type: Package
 Title: Create CONSORT Diagrams
-Version: 0.4.1.9000
+Version: 0.5.0
 Authors@R:
     c(person(given = "Travis",
              family = "Gerke",
@@ -19,10 +19,10 @@ Description: Constructs CONSORT (Consolidated Standards of Reporting
     diagrams for cohort studies and PRISMA (Preferred Reporting Items for
     Systematic Reviews and Meta-Analyses) diagrams, as 'ggplot2' plots. The
     diagram of a randomized trial is built in one call from
-    participant-level data, with a reason for every loss. Every count is the
-    size of a cohort that is kept with the diagram, so the numbers drawn can
-    be checked and the same participants analyzed. Diagrams are laid out at
-    a natural size when drawn, and a text alternative is generated from the
+    participant-level data, with the reasons for each loss. Counts come from
+    cohorts that are kept with the diagram, so the numbers drawn can be
+    checked and the same participants analyzed. Diagrams are laid out at a
+    natural size when drawn, and a text alternative is generated from the
     same counts. For the CONSORT 2025 statement, see Hopewell et al. (2025)
     <doi:10.1136/bmj-2024-081123>.
 License: MIT + file LICENSE

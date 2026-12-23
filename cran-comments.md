@@ -5,9 +5,8 @@
 * This is a new submission.
 
 Possibly misspelled words in DESCRIPTION are the CONSORT and PRISMA
-acronyms (expanded in the Description), package names ('ggplot2',
-'dplyr'), and an author name in the CONSORT statement reference
-(Hopewell).
+acronyms (expanded in the Description), a package name ('ggplot2'), and an
+author name in the CONSORT statement reference (Hopewell).
 
 ## Test environments
 

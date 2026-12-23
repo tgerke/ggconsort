@@ -7,12 +7,11 @@
 #' diagram at that size.
 #'
 #' A diagram drawn smaller than its natural size is scaled down to fit, and
-#' one drawn larger is centered in the extra space, so these sizes are a
-#' starting point, not a constraint.
+#' one drawn larger is centered in the extra space.
 #'
 #' Text is measured on a PDF device. Other devices measure the same text
-#' slightly differently, so the diagram can come out a percent or two
-#' smaller than `label_size` there.
+#' slightly differently, so the diagram can be scaled down a percent or two
+#' there.
 #'
 #' @param x A `ggconsort` object, or a ggplot made from one with
 #'   [geom_consort()]. Give the ggplot when it has a title, a caption, plot

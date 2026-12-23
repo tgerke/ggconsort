@@ -12,8 +12,9 @@ knitr::opts_chunk$set(
 ```
 
 The [CONSORT 2025 statement](https://doi.org/10.1136/bmj-2024-081123)
-replaces CONSORT 2010 and asks every report of a randomized trial for a
-diagram of participant flow. For each group, the diagram gives the numbers
+replaces CONSORT 2010. It asks every report of a randomized trial to
+account for the flow of participants, and strongly recommends doing so in a
+diagram. For each group, the diagram gives the numbers
 randomly assigned, receiving the intended intervention, and analyzed for the
 primary outcome (item 22a), along with losses and exclusions after
 randomization and the reasons for them (item 22b).
@@ -36,15 +37,16 @@ stage. The last column is the `consort_trial()` argument that supplies them.
 
 Discontinuing the intervention and being lost to follow-up are separate
 lines because they are different events. A participant can stop treatment
-and still be followed for the outcome.
+and still be followed for the outcome. The template reports the Follow-up
+stage through these losses and has no line for those who completed it.
 
-The statement recommends a diagram but prescribes no format, so the layout
-and styling are yours to choose.
+The statement prescribes no format for the diagram, so the layout and
+styling are yours to choose.
 
 ## One call
 
-`trial_data` ships with ggconsort: 1,200 patients screened for a trial of
-Drug A versus Drug B, one row per patient. `treatment` is missing for the
+`trial_data` ships with ggconsort: 1,200 patients who were approached
+about a trial comparing Drug A to Drug B, one row per patient. `treatment` is missing for the
 patients who were not randomized, and each `_reason` column is missing
 unless that loss happened to the patient.
 
@@ -76,8 +78,8 @@ study
 Each loss can be described in three ways.
 
 A column of reasons is the most direct. It holds text for the participants
-affected and is missing or blank for everyone else. That is how the four
-arguments after `id` are given above.
+affected and is missing or blank for everyone else. That is how the last
+four arguments are given above.
 
 An indicator, or an expression that gives one, says who was affected but not
 why. The diagram then shows the count alone. CONSORT asks for reasons, so
@@ -103,7 +105,8 @@ randomized is an error.
 
 ## The cohorts behind the counts
 
-The result holds a labeled cohort for every number in the diagram.
+The result holds the cohorts the diagram was counted from, each with its
+label.
 
 ```{r cohorts}
 summary(study)
@@ -116,7 +119,8 @@ outcome in the Drug A arm is the same object the diagram counted:
 cohort_pull(study, analyzed.drug_a)
 ```
 
-Cohorts of losses carry the reason in a `.reason` column.
+Cohorts of losses carry the reason in a `.reason` column, which is where
+the counts of reasons come from.
 
 ## Adapting the diagram
 
@@ -199,7 +203,7 @@ study
 
 A trial that doesn't fit the template (a run-in period, a second
 randomization, arms that are pooled for analysis) can be laid out box by
-box. See `vignette("custom")`.
+box. See [Laying out a diagram by hand](custom.html).
 
 ## Other reporting guidance
 
@@ -221,5 +225,7 @@ framework for trials that use it.
 ClinicalTrials.gov asks for the same information as a table, in the
 [Participant Flow](https://clinicaltrials.gov/policy/results-definitions)
 section of a results record: for each arm and period, the number who started
-and completed, and the reasons the others did not. `summary()` of a
-`consort_trial()` result gives the counts to fill it.
+and completed, and the reasons the others did not. The cohorts of a
+`consort_trial()` result are a starting point for it: `summary()` gives the
+number allocated to each arm and the number with each loss, and the
+`.reason` columns give the reasons.

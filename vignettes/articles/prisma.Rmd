@@ -14,12 +14,12 @@ knitr::opts_chunk$set(
 [PRISMA flow diagrams](https://www.prisma-statement.org/prisma-2020-flow-diagram)
 document the flow of records through a systematic review, from
 identification through screening to the final set of included studies. They
-are built like CONSORT diagrams, so the same two-stage ggconsort workflow
+are built like CONSORT diagrams, so the same two-step ggconsort workflow
 applies: count cohorts while you wrangle the citation data, then lay out
 boxes and arrows.
 
-This article builds the PRISMA 2020 diagram for a new review that searched
-databases and registers only, using a made-up review.
+This article builds the PRISMA 2020 diagram for a made-up new review that
+searched databases and registers only.
 
 ## Citation data
 
@@ -48,7 +48,7 @@ citations <- tibble(id = 1:500) |>
 head(citations)
 ```
 
-## Stage 1: count the cohorts
+## Step 1: count the cohorts
 
 Each PRISMA box is a cohort. As in a CONSORT workflow, `cohort_define()`
 derives each cohort from the full set of records or from a previously defined
@@ -87,7 +87,7 @@ review_cohorts <-
 review_cohorts
 ```
 
-## Stage 2: lay out the diagram
+## Step 2: lay out the diagram
 
 The main flow runs down the `"main"` column, and the records that drop out
 at each step sit beside it in the `"side"` column. A box named after a
@@ -97,7 +97,7 @@ and the reasons for excluding reports are counted from the
 `exclusion_reason` column by `cohort_count_bullets()`. Boxes in the same row
 are joined by a horizontal arrow.
 
-The rest of the official template is three kinds of stage label. The
+The rest of the official template is two kinds of stage label. The
 vertical labels in the left margin are the default placement with
 `angle = 90`, and `row = c(2, 4)` centers "Screening" on rows 2 to 4. The
 header bar is a stage label that spans both columns and has a fill.

@@ -5,12 +5,22 @@
     Condition
       Error in `cohort_exclude()`:
       ! `x == 1` is `NA` for 2 participants, so the data doesn't say whether they are excluded.
-      i Decide in the condition, e.g. with `is.na()` or `%in%`.
+      i Decide what happens to them in the condition, e.g. with `is.na()` or `%in%`.
     Code
       cohort_exclude(cohorts, kept = "Kept", .by = x)
     Condition
       Error in `cohort_exclude()`:
       ! `.by` is `NA` for 2 participants, so the data doesn't say whether it applies to them.
+
+---
+
+    Code
+      cohort_exclude(cohort_start(dplyr::tibble(x = c(1, NA)), "All"), kept = "Kept",
+      x == 1 ~ "x is 1")
+    Condition
+      Error in `cohort_exclude()`:
+      ! `x == 1` is `NA` for 1 row, so the data doesn't say whether they are excluded.
+      i Decide what happens to them in the condition, e.g. with `is.na()` or `%in%`.
 
 # cohort_exclude() checks its arguments
 
@@ -106,6 +116,6 @@
       cohort_exclude(visits, attended = "Attended", ever_missed == 1 ~ "Missed")
     Condition
       Error in `cohort_exclude()`:
-      ! The conditions must give one answer per participant.
+      ! The conditions must give one value per participant.
       x 1 value of `id` has rows that disagree.
 

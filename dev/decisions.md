@@ -1,7 +1,7 @@
 # Decision log
 
 Non-obvious choices, with the reasoning, newest first. Each entry says what
-was decided, why, and what was given up.
+was decided and why, and what was given up where there was a cost.
 
 ## 2026-12-23: the 0.5.0 update
 
@@ -20,11 +20,11 @@ The explanation paper also says no format is prescribed for the diagram.
 The content is specified and the look is not, which is why the default
 style can depart from the official template.
 
-Sources read on 2026-12-23: the statement and explanation paper on PubMed
-Central (PMC11996237, PMC11995452), the extensions list on
-consort-spirit.org, and ICH E3 section 10.1 and ICH E9(R1) section A.1 in
-the local clinical standards mirror. Only the extension for children has
-been re-based on CONSORT 2025. The design extensions (cluster, crossover,
+Sources read on 2026-12-23: the statement in its PLOS Medicine
+co-publication (PMC11996237) and the BMJ explanation paper (PMC11995452) on
+PubMed Central, the extensions list on consort-spirit.org, ICH E3 section
+10.1, and ICH E9(R1) section A.1. Only the extension for children has been
+re-based on CONSORT 2025. The design extensions (cluster, crossover,
 multi-arm, and others) are still based on 2010, so no design-specific
 templates were built.
 
@@ -32,7 +32,8 @@ templates were built.
 
 The official template uses British spellings ("Randomised", "Analysed",
 "Enrolment"). The package examples use American ones, for consistency with
-the rest of the documentation. The CONSORT article says so.
+the rest of the documentation. The CONSORT article notes the template's
+spellings, and `consort_labels(spelling = "UK")` provides them.
 
 ### Count participants by id
 
@@ -61,12 +62,15 @@ bullet so the sum still holds.
 
 Labels were rendered by `gridtext::richtext_grob()`. It could not wrap text
 or hang-indent bullets, which is what a box of reasons needs, and it
-brought in ten packages (with ggtext, used only by a legacy layer, and
-purrr, used once: 44 recursive dependencies down to 25).
+brought in ten packages. Dropping it, ggtext (used only by a legacy layer),
+and purrr (used once) takes the package from 44 recursive dependencies to
+25, counted against CRAN on 2026-12-23.
 
-marquee was considered. It needs a device that can draw glyphs, which rules
-out the default PNG device on macOS and Windows, and so the default knitr
-setup of many users.
+marquee was considered. Its documentation says it is built on the glyph
+rendering added in R 4.3.0, and that on a device without it the text falls
+back to polygons and rasters, which is slower and looks worse. It also adds
+compiled dependencies. A label here is a few lines of plain text, which
+grid can place directly on any device.
 
 Given up: arbitrary HTML and Markdown in labels. Line breaks, bullets,
 indentation, and bold remain. Footnote markers have to be typed as Unicode
@@ -78,7 +82,7 @@ The old engine stretched a diagram to fill the device, so the figure size
 had to be found by trial and error and the result looked sparse on a wide
 device. Gaps are now fixed, which gives each diagram one natural size that
 `consort_size()` can report. A device smaller than that scales the whole
-diagram down. The alternative, clipping, is never what the user wants.
+diagram down. The alternative, clipping, cuts off part of the diagram.
 
 ### Side boxes hang off the main column
 
@@ -89,20 +93,78 @@ fixed gap from the flow. Existing diagrams change appearance.
 
 ### Two styles, the new one as default
 
-"Looks dated" traced back to the official template itself (blue rounded
-badges, heavy black rules). The default is now a plainer style, and
+The maintainer's sense that the figures looked dated traced back to the
+official template itself (blue rounded badges, heavy black rules). The
+default is now a plainer style, and
 `style = "classic"` keeps the template look for people who want the
 diagram to match it. Styles are not named after journals because no
 journal's house style was checked.
 
 ### Deprecate x/y layouts and the legacy layers
 
-The row/column layout does everything the coordinate layout did without
-coordinates, and only it has a natural size. The coordinate layout and the
-three legacy layers warn but still work. The package is not on CRAN, so
-they can be removed in a later release without a long cycle.
+The row/column layout needs no coordinates, and only it has a natural
+size. The coordinate layout and the three legacy layers warn but still
+work. The package is not on CRAN, so they can be removed in a later release
+without a long cycle.
+
+Given up, once the coordinate layout is removed: an arrow or line that
+starts or ends at a free point and not at a box.
 
 ### cli for errors, lifecycle for deprecations
 
 Both were already installed as dependencies of dplyr and ggplot2, so they
 add nothing to the dependency count.
+
+### One call for a trial, steps for other flows
+
+A two-arm CONSORT 2025 diagram took about 130 lines with the cohort and
+layout verbs. `consort_trial()` builds it from one call whose arguments are
+the slots of the template: `excluded`, `arm`, `not_received`,
+`discontinued`, `lost`, `not_analyzed`. A general grammar of flow verbs was
+considered and set aside. The template covers the parallel-group design
+that the statement itself focuses on, the existing verbs cover other
+designs, and a grammar would have needed four or five new verbs with hidden
+state.
+
+`cohort_exclude()` is the one new verb that defines cohorts, because
+sequential exclusion with reasons is what an attrition diagram is made of.
+`consort_flow()` draws a chain of those steps.
+
+### How a loss is described
+
+Each loss is a reason column (missing means it did not happen), an
+indicator, or `condition ~ "reason"` formulas tried in order. Formulas
+follow `dplyr::case_when()` because users know it and because "first match
+wins" makes the reasons add up to the total.
+
+A condition that is `NA` is an error. `dplyr::filter()` drops such rows,
+which is how a diagram ends up with boxes that don't sum. The exception is a
+screening condition for a participant who was randomized: they are not a
+candidate for exclusion, so a missing value there is ignored.
+
+### Names of the cohorts that are made
+
+`cohort_exclude(x = "Label", ...)` makes `x` and `not_x`. `consort_trial()`
+makes `randomized`, `not_randomized`, and per arm `allocated.<arm>`,
+`received.<arm>`, and so on, with the arm in lower snake case. The dot
+follows the naming of grouped cohorts in `cohort_define()`.
+
+### Every arm lists the same reasons
+
+In `consort_trial()` each arm lists the same reasons in one order, with a
+count of zero where it applies: every reason that occurs in any arm for a
+reason column, and every reason written for formulas. Arms are read side by
+side, and boxes whose lines don't correspond are hard to compare. Side boxes
+drawn by `consort_flow()` list only the reasons that occur.
+
+### Checks are explicit for hand-built cohorts
+
+Cohorts from `cohort_exclude()` and `consort_trial()` add up by
+construction. Cohorts from `cohort_define()` are arbitrary dplyr code, so
+the package can't know which of them are meant to add up.
+`cohort_check(whole, part, ...)` lets the user say so.
+
+### Left out
+
+Percentages in labels were left out. In a hand-built label, `.label_fn` can
+add them.

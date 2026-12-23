@@ -9,7 +9,8 @@ cohort_start(.data, label = NULL, id = NULL)
 \arguments{
 \item{.data}{A data frame or tibble}
 
-\item{label}{A character string to describe the set of cohorts}
+\item{label}{A label for the source data, such as
+\code{"Assessed for eligibility"}. It is the text of a diagram's first box.}
 
 \item{id}{The column that identifies a participant (or a record, for a
 PRISMA diagram), as an unquoted name. Optional but recommended: see

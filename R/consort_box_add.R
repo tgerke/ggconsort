@@ -36,7 +36,9 @@
 #' * boxes in the same column are connected vertically,
 #' * boxes in the same row are connected horizontally,
 #' * a box in another column and row is reached by an elbow that leaves the
-#'   start box vertically and enters the end box from the side, and
+#'   start box vertically and enters the end box from the side (or by a
+#'   straight vertical arrow, if the end box is wide enough to lie under the
+#'   start box), and
 #' * a vector `end` (e.g. `end = c("arm_a", "arm_b")`) draws a T-split: one
 #'   drop from the start box, a crossbar, and an arrow down into each end
 #'   box. A vector `start` draws the reverse, several boxes merging into
@@ -61,11 +63,11 @@
 #' @section Coordinate layouts:
 #' `r lifecycle::badge("deprecated")`
 #'
-#' Boxes used to be placed at explicit `x` and `y` coordinates, with
+#' Boxes can also be placed at explicit `x` and `y` coordinates, with
 #' `hjust`/`vjust` to justify them and `start_x`, `start_y`, `end_x`, and
-#' `end_y` to start or end an arrow at a point. This still works but is
-#' deprecated: a row/column layout needs no coordinates, has a natural size,
-#' and adapts to the device. A diagram can't mix the two.
+#' `end_y` to start or end an arrow at a point. This is deprecated: a
+#' row/column layout needs no coordinates, has a natural size, and adapts to
+#' the device. A diagram can't mix the two.
 #'
 #' @param .data A \code{ggconsort_cohort} object, or a \code{ggconsort} object
 #'   returned by a previous `consort_*_add()` call.

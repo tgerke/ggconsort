@@ -12,7 +12,8 @@
 #' that each one keeps the id column and stays a subset of the source data.
 #'
 #' @param .data A data frame or tibble
-#' @param label A character string to describe the set of cohorts
+#' @param label A label for the source data, such as
+#'   `"Assessed for eligibility"`. It is the text of a diagram's first box.
 #' @param id The column that identifies a participant (or a record, for a
 #'   PRISMA diagram), as an unquoted name. Optional but recommended: see
 #'   "Counting participants".

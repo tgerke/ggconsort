@@ -107,6 +107,14 @@ test_that("a missing condition is an error, not a silent drop", {
     cohorts |> cohort_exclude(kept = "Kept", .by = x)
   })
 
+  # without an id the message counts rows, which is all that is known
+  expect_snapshot(
+    error = TRUE,
+    dplyr::tibble(x = c(1, NA)) |>
+      cohort_start("All") |>
+      cohort_exclude(kept = "Kept", x == 1 ~ "x is 1")
+  )
+
   # a missing value doesn't matter once an earlier reason has applied
   decided <- cohorts |>
     cohort_exclude(kept = "Kept", is.na(x) ~ "x unknown", x == 1 ~ "x is 1")

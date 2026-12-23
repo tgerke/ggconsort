@@ -93,7 +93,8 @@ columns.
 - same column: vertical, from edge to facing edge;
 - same row: horizontal;
 - otherwise an elbow, down the start box's center line and into the side of
-  the end box;
+  the end box (or straight down, if the end box is wide enough to lie under
+  the start box's center line);
 - a vector `end` is a T-split: a drop to a crossbar half a `row_gap` above
   the end boxes, then an arrow into each;
 - a vector `start` is the mirror image, a merge.
@@ -113,9 +114,11 @@ them. A rotated classic badge spanning rows stretches over those rows.
 transformed to npc, and draws edges as straight segments between box sides
 or explicit points. It has no natural size and is never scaled. The plot
 data still carries `x`, `y`, `xend`, and `yend` so the scales train for
-this mode. `create_consort_data()` and the `geom_consort_box()`,
-`geom_consort_arrow()`, and `geom_consort_line()` layers exist only for
-it. All of this can go when the mode is removed.
+this mode. The `geom_consort_box()`, `geom_consort_arrow()`, and
+`geom_consort_line()` layers exist only for it, and `create_consort_data()`
+builds the plot data they read. `ggplot.ggconsort()` still calls
+`create_consort_data()` for every diagram, so that call has to change before
+the function can go with the mode.
 
 ## Known limitations
 

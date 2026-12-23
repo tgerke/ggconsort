@@ -136,7 +136,9 @@ Arrows need only \code{start} and \code{end} names:
 \item boxes in the same column are connected vertically,
 \item boxes in the same row are connected horizontally,
 \item a box in another column and row is reached by an elbow that leaves the
-start box vertically and enters the end box from the side, and
+start box vertically and enters the end box from the side (or by a
+straight vertical arrow, if the end box is wide enough to lie under the
+start box), and
 \item a vector \code{end} (e.g. \code{end = c("arm_a", "arm_b")}) draws a T-split: one
 drop from the start box, a crossbar, and an arrow down into each end
 box. A vector \code{start} draws the reverse, several boxes merging into
@@ -167,11 +169,11 @@ format from cohort counts.
 
 \ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}}
 
-Boxes used to be placed at explicit \code{x} and \code{y} coordinates, with
+Boxes can also be placed at explicit \code{x} and \code{y} coordinates, with
 \code{hjust}/\code{vjust} to justify them and \code{start_x}, \code{start_y}, \code{end_x}, and
-\code{end_y} to start or end an arrow at a point. This still works but is
-deprecated: a row/column layout needs no coordinates, has a natural size,
-and adapts to the device. A diagram can't mix the two.
+\code{end_y} to start or end an arrow at a point. This is deprecated: a
+row/column layout needs no coordinates, has a natural size, and adapts to
+the device. A diagram can't mix the two.
 }
 
 \examples{

@@ -3,9 +3,10 @@
 #' @description
 #' `r lifecycle::badge("deprecated")`
 #'
-#' These layers predate [geom_consort()], which replaces all three. They
-#' draw from explicit `x`/`y` coordinates only, anchor arrows at box centers,
-#' and shift each box by its text justification.
+#' These layers predate [geom_consort()], which draws boxes, arrows, and
+#' lines in one layer. They draw from explicit `x`/`y` coordinates only,
+#' anchor arrows at box centers, and shift each box by its text
+#' justification. For a line in a diagram, use [consort_line_add()].
 #'
 #' @param label_color,label_size,label_height Color, size (in points), and
 #'   line height of the box labels.
