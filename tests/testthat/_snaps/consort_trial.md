@@ -28,6 +28,16 @@
       ! `arm` must give one answer per participant.
       x 1 value of `id` has rows that disagree.
 
+# screening conditions only have to be known for those screened out
+
+    Code
+      consort_trial(data, arm = arm, id = id, excluded = c(fail == "age" ~
+      "Too young"))
+    Condition
+      Error in `consort_trial()`:
+      ! `fail == "age"` is `NA` for 1 participant, so the data doesn't say whether `excluded` applies to them.
+      i Decide in the condition, e.g. with `is.na()` or `%in%`.
+
 # not receiving and discontinuing the intervention together is flagged
 
     Code

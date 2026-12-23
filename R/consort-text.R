@@ -8,12 +8,19 @@
 # spaces indent a line one level, and **text** is bold.
 
 label_lines <- function(label) {
-  if (grepl("<br\\s*/?>", label, ignore.case = TRUE)) {
-    # with <br> marking the breaks, a newline is only how the label was
-    # typed across several lines of code
-    label <- gsub("[ \t]*\n[ \t]*", " ", label)
-    label <- gsub("[ \t]*<br\\s*/?>[ \t]?", "\n", label, ignore.case = TRUE)
-  }
+  # A newline right next to a <br> is only how the label was typed across
+  # lines of code. Any other newline is a line break, and whitespace after a
+  # <br> is indentation.
+  br <- "<br\\s*/?>"
+  label <- gsub(
+    paste0("(", br, ")[ \t]*\n[ \t]*"), "\\1", label,
+    ignore.case = TRUE, perl = TRUE
+  )
+  label <- gsub(
+    paste0("[ \t]*\n[ \t]*(", br, ")"), "\\1", label,
+    ignore.case = TRUE, perl = TRUE
+  )
+  label <- gsub(paste0("[ \t]*", br), "\n", label, ignore.case = TRUE, perl = TRUE)
   label <- gsub("</?(b|strong)>", "**", label, ignore.case = TRUE)
   other_tags <- "</?(i|em|u|p|span|sup|sub|small|font|div|img)(\\s[^>]*)?/?>"
   if (grepl(other_tags, label, ignore.case = TRUE)) {

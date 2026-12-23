@@ -60,3 +60,30 @@ test_that("consort_spec() validates the diagram", {
       consort_spec()
   })
 })
+
+test_that("an x/y diagram of boxes alone still has a spec and draws", {
+  rlang::local_options(lifecycle_verbosity = "quiet")
+  consort <- test_cohort() |> consort_box_add("a", 0, 10, "A")
+
+  spec <- consort_spec(consort)
+  expect_equal(spec$mode, "coord")
+  expect_equal(nrow(spec$edges), 0)
+
+  path <- tempfile(fileext = ".pdf")
+  on.exit(unlink(path))
+  expect_no_error(ggplot2::ggsave(path, consort, width = 3, height = 2))
+})
+
+test_that("<br> in a stage label is a line break", {
+  consort <- test_cohort() |>
+    consort_box_add("consented", row = 1) |>
+    consort_stage_add("Identification<br>of studies", row = 1) |>
+    consort_stage_add("Screening <BR/> of records", row = 1, col = "side")
+
+  expect_equal(
+    consort_spec(consort)$stages$label,
+    c("Identification\nof studies", "Screening\nof records")
+  )
+  layout <- layout_of(consort)
+  expect_equal(layout$stages$h[[1]], 2 * layout$line_height)
+})

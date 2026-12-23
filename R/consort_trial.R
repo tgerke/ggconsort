@@ -160,7 +160,7 @@ consort_trial <- function(.data, arm, id = NULL, excluded = NULL,
   check_one_per_participant(arm_values, .data, id, "`arm`", rlang::current_env())
 
   # ---- who was lost where, and why ----------------------------------------
-  slot <- function(quo, arg, rows) {
+  slot <- function(quo, arg, rows, required = rows) {
     if (rlang::quo_is_null(quo)) {
       return(NULL)
     }
@@ -173,7 +173,8 @@ consort_trial <- function(.data, arm, id = NULL, excluded = NULL,
       }
       reasons_from_formulas(
         value, .data, id, env = rlang::quo_get_env(quo),
-        rows = rows, arg = arg, call = rlang::caller_env()
+        rows = rows, required = required, arg = arg,
+        call = rlang::caller_env()
       )
     } else {
       reasons_from_values(
@@ -182,7 +183,12 @@ consort_trial <- function(.data, arm, id = NULL, excluded = NULL,
     }
   }
   everyone <- rep(TRUE, nrow(.data))
-  screening <- slot(rlang::enquo(excluded), "excluded", everyone)
+  # A screening condition is evaluated for everyone, so that one met by a
+  # randomized participant is caught below, but it only has to be known for
+  # those who were not randomized.
+  screening <- slot(
+    rlang::enquo(excluded), "excluded", everyone, required = !randomized
+  )
   losses <- list(
     not_received = slot(rlang::enquo(not_received), "not_received", randomized),
     discontinued = slot(rlang::enquo(discontinued), "discontinued", randomized),

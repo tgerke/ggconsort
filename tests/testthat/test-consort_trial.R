@@ -353,6 +353,32 @@ test_that("inconsistent data is reported", {
   })
 })
 
+test_that("screening conditions only have to be known for those screened out", {
+  data <- dplyr::tibble(
+    id = 1:7,
+    arm = c("A", "B", "A", "B", NA, NA, NA),
+    fail = c(NA, NA, NA, NA, "age", "consent", NA)
+  )
+
+  # `fail` is missing for everyone who was randomized
+  study <- consort_trial(
+    data[1:6, ], arm = arm, id = id,
+    excluded = c(fail == "age" ~ "Too young", fail == "consent" ~ "No consent")
+  )
+  expect_equal(
+    box_label(study, "not_randomized"),
+    "Excluded (n = 2)\n\u2022 Too young (n = 1)\n\u2022 No consent (n = 1)"
+  )
+
+  # but a screened-out participant with a missing condition is still an error
+  expect_snapshot(
+    error = TRUE,
+    consort_trial(
+      data, arm = arm, id = id, excluded = c(fail == "age" ~ "Too young")
+    )
+  )
+})
+
 test_that("values for participants who were not randomized are ignored", {
   data <- dplyr::tibble(
     id = 1:5,

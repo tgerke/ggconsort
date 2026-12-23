@@ -27,6 +27,24 @@ test_that("with <br>, newlines are only how the label was typed", {
   expect_equal(vapply(lines, function(ln) ln$level, 0L), c(0L, 0L, 0L))
 })
 
+test_that("a newline away from a <br> is still a line break", {
+  # cohort_count_bullets() joins its lines with <br>
+  label <- paste("Assessed (n = 10)", "Excluded (n = 3)<br>\u2022 Declined (n = 3)", sep = "\n")
+
+  expect_equal(
+    line_text(label_lines(label)),
+    c("Assessed (n = 10)", "Excluded (n = 3)", "Declined (n = 3)")
+  )
+  expect_equal(line_text(label_lines("One\n<br>Two")), c("One", "Two"))
+})
+
+test_that("spaces after a <br> indent the next line", {
+  lines <- label_lines("Top<br>  - nested<br>    - deeper<br> flush")
+
+  expect_equal(vapply(lines, function(ln) ln$level, 0L), c(0L, 1L, 2L, 0L))
+  expect_equal(line_text(lines), c("Top", "nested", "deeper", "flush"))
+})
+
 test_that("bullets and indentation are read from the start of a line", {
   lines <- label_lines("Header\n\u2022 One\n- Two\n  - Nested\n    deeper")
 

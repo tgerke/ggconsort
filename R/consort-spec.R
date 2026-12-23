@@ -133,12 +133,20 @@ consort_spec <- function(.data, call = rlang::caller_env()) {
     xend = as.numeric(e$end_x),
     yend = as.numeric(e$end_y),
     arrow = e$type == "arrow",
-    tee = if (grid_mode) as.character(e$tee_group) else NA_character_
+    tee = if (grid_mode) {
+      as.character(e$tee_group)
+    } else {
+      rep(NA_character_, nrow(e))
+    }
   )
 
   s <- elements[elements$type == "stage", , drop = FALSE]
   stages <- data.frame(
-    label = as.character(s$label),
+    # stage labels are plain text, where a line break is a newline
+    label = gsub(
+      "[ \t]*<br\\s*/?>[ \t]*", "\n", as.character(s$label),
+      ignore.case = TRUE
+    ),
     row = s$row,
     row2 = dplyr::coalesce(s$row2, s$row),
     col = s$col,

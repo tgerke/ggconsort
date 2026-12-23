@@ -134,10 +134,12 @@ cohort_exclude <- function(.data, ..., .from = NULL, .by = NULL,
 # for a row that is not affected and the reason otherwise. `described` is
 # FALSE when the step came from an indicator, which says who but not why.
 
-# `rows` limits a step to part of the data: conditions are not checked, and
-# nobody is affected, outside it.
+# `rows` limits a step to part of the data: nobody is affected outside it.
+# `required` is where a condition has to be known: elsewhere a missing
+# condition counts as not met.
 reasons_from_formulas <- function(formulas, data, id, env = NULL,
-                                  rows = rep(TRUE, nrow(data)), arg = NULL,
+                                  rows = rep(TRUE, nrow(data)),
+                                  required = rows, arg = NULL,
                                   call = rlang::caller_env()) {
   reason <- rep(NA_character_, nrow(data))
   levels <- character()
@@ -175,7 +177,7 @@ reasons_from_formulas <- function(formulas, data, id, env = NULL,
     condition <- rep_len(condition, nrow(data))
 
     open <- rows & is.na(reason)
-    unknown <- open & is.na(condition)
+    unknown <- open & required & is.na(condition)
     if (any(unknown)) {
       n <- count_units(data, unknown, id)
       question <- if (is.null(arg)) {
@@ -193,7 +195,7 @@ reasons_from_formulas <- function(formulas, data, id, env = NULL,
         call = call
       )
     }
-    reason[open & condition] <- text
+    reason[open & !is.na(condition) & condition] <- text
     levels <- union(levels, text)
   }
 
