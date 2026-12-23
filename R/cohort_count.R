@@ -179,8 +179,9 @@ cohort_count_bullets <- function(.data, ..., .label_fn = NULL, .by = NULL,
   )
 }
 
-# one row per value of `by` in a cohort, with the number of participants
-count_reasons <- function(.data, cohort, by, missing,
+# one row per value of `by` in a cohort, with the number of participants;
+# `keep_empty` also lists the levels of a factor that nobody has
+count_reasons <- function(.data, cohort, by, missing, keep_empty = FALSE,
                           call = rlang::caller_env()) {
   df <- .data$data[[cohort]]
   pos <- tidyselect::eval_select(by, df, error_call = call)
@@ -210,8 +211,11 @@ count_reasons <- function(.data, cohort, by, missing,
 
   levels <- if (is.factor(reason)) levels(reason) else NULL
   reason <- as.character(reason)
-  reason[is.na(reason)] <- NA_character_
-  counts <- table(reason, useNA = "no")
+  counts <- if (keep_empty && !is.null(levels)) {
+    table(factor(reason, levels = levels))
+  } else {
+    table(reason)
+  }
   out <- dplyr::tibble(
     reason = names(counts),
     count = as.integer(counts)

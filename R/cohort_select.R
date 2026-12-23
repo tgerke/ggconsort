@@ -39,5 +39,15 @@ cohort_select <- function(.data, ...) {
   .data$data <- .data$data[cohort]
   labelled_cohorts <- intersect(names(cohort), names(.data$labels))
   .data$labels <- .data$labels[labelled_cohorts]
+
+  # exclusion steps only make sense while all their cohorts are still here
+  kept <- names(.data$data)
+  .data$flow <- Filter(
+    function(step) all(c(step$from, step$remaining, step$excluded) %in% kept),
+    .data$flow
+  )
+  if (!is.null(.data$current) && !.data$current %in% kept) {
+    .data$current <- NULL
+  }
   .data
 }

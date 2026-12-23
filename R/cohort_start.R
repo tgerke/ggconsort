@@ -80,6 +80,7 @@ print.ggconsort_cohort <- function(x, ...) {
   if (n_cohorts > 8) {
     cat("\n  ...and", n_cohorts - 8, "more.")
   }
+  cat("\n")
 
   invisible(x)
 }

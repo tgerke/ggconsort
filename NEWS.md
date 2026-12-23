@@ -60,6 +60,23 @@ diagrams made with 0.4.1 will look different.
 
 ## New features
 
+* New `consort_trial()` builds the CONSORT 2025 flow diagram of a randomized
+  trial in one call, from participant-level data: enrollment, allocation to
+  any number of arms, follow-up, and analysis, with a reason for every loss.
+  It defines and labels a cohort for every count (for example
+  `analyzed.drug_a`), so the population analyzed is the one drawn.
+  `consort_labels()` sets the wording, including the British spelling of the
+  official template.
+
+* New `cohort_exclude()` is one step of an attrition flow: it splits a
+  cohort into those who remain and those excluded, with reasons given as
+  `condition ~ "reason"` formulas or a reason column. A condition that is
+  `NA` is an error, where a `filter()` would drop the participant from the
+  diagram. New `consort_flow()` draws a chain of these steps.
+
+* New `cohort_check()` asserts that cohorts defined by hand add up: nobody
+  in two parts of a split, and nobody missing from all of them.
+
 * `cohort_start()` gains an `id` argument naming the column that identifies a
   participant. With it, every count is a number of distinct ids, so data with
   several rows per participant is counted correctly, and `cohort_define()`
