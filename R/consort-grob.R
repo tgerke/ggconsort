@@ -30,10 +30,12 @@ consort_fit <- function(spec, style, panel) {
     return(consort_layout_coord(spec, style, panel))
   }
   layout <- consort_layout_grid(spec, style)
-  # text width is not exactly proportional to font size, hence the loop
-  for (i in seq_len(4)) {
+  # Text width is not proportional to font size, so one step is not enough:
+  # hinting bends it a little, and pdf() only draws whole-point sizes, which
+  # makes it a step function there.
+  for (i in seq_len(40)) {
     over <- max(layout$width / panel[[1]], layout$height / panel[[2]])
-    if (over <= 1) {
+    if (over <= 1 || layout$scale < 0.02) {
       break
     }
     layout <- consort_layout_grid(spec, style, layout$scale / over * 0.995)

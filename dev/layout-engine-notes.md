@@ -33,8 +33,10 @@ proportions when the font size changes.
 Gaps are fixed, so a diagram has one natural width and height. The grob
 draws it at that size, centered in the panel. If the panel is smaller,
 `consort_fit()` lays the diagram out again with every length multiplied by
-a scale factor below 1. It loops a few times because text width is not
-exactly proportional to font size.
+a scale factor below 1. It loops because text width is not proportional to
+font size: hinting bends it slightly, and `pdf()` draws text only at
+whole-point sizes, so on that device the width is a step function of the
+scale.
 
 `consort_size()` computes the natural size on a throwaway PDF device and
 adds the fixed-size parts of the plot (title, caption, margins) from its

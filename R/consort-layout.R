@@ -144,8 +144,9 @@ attach_offset <- function(attach, w) {
 }
 
 outer_margin <- function(style, scale) {
-  # half a border width plus a point, so borders at the edge are not clipped
-  (style$linewidth * ggplot2::.pt * scale / 2 + 1) / 72
+  # half a border width plus a little air, so that a border at the edge of
+  # the diagram is never clipped by the edge of the device
+  (style$linewidth * ggplot2::.pt * scale / 2 + 3) / 72
 }
 
 equalize_widths <- function(boxes) {
