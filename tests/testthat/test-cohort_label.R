@@ -13,29 +13,19 @@ test_that("cohort_label() overwrites an existing label", {
 })
 
 test_that("cohort_label() rejects unknown cohort names", {
-  expect_error(
-    test_cohort() |> cohort_label(nonexistent = "Oops"),
-    "Unknown cohort name"
+  expect_snapshot(
+    error = TRUE,
+    test_cohort() |> cohort_label(nonexistent = "Oops")
   )
 })
 
 test_that("cohort_label() rejects labels that are not length-1 strings", {
   cohorts <- test_cohort()
 
-  expect_error(
-    cohorts |> cohort_label(consented = 1),
-    "Label must be a single string"
-  )
-  expect_error(
-    cohorts |> cohort_label(consented = c("A", "B")),
-    "Label must be a single string"
-  )
-  expect_error(
-    cohorts |> cohort_label(consented = NA_character_),
-    "Label must be a single string"
-  )
-  expect_error(
-    cohorts |> cohort_label(consented = 1, excluded = "Fine", .full = NULL),
-    "Labels must be a single string, not NA: .consented., ..full."
-  )
+  expect_snapshot(error = TRUE, {
+    cohorts |> cohort_label(consented = 1)
+    cohorts |> cohort_label(consented = c("A", "B"))
+    cohorts |> cohort_label(consented = NA_character_)
+    cohorts |> cohort_label(consented = 1, excluded = "Fine", .full = NULL)
+  })
 })

@@ -9,7 +9,9 @@ cohort_define(.data, ...)
 \arguments{
 \item{.data}{A \code{ggconsort_cohort} object}
 
-\item{...}{A series of named expressions which define the cohorts}
+\item{...}{A series of named expressions which define the cohorts. Each
+must return a data frame, and each name must be new: a cohort can't be
+redefined.}
 }
 \value{
 The modified \code{ggconsort_cohort} object which now includes
@@ -20,13 +22,31 @@ Following a call to \code{cohort_start}, use \code{cohort_define}
 to construct cohorts from the full source data which are appended
 to the \code{ggconsort_cohort} object.
 }
+\section{Grouped cohorts}{
+
+A definition that returns a grouped data frame defines one cohort for the
+whole result plus one per group, named \verb{<cohort>.<group>} with the group
+value in lower snake case. For example,
+\code{arm = randomized |> dplyr::group_by(treatment)} defines \code{arm},
+\code{arm.drug_a}, and \code{arm.drug_b}.
+}
+
 \examples{
 # cohorts draw on `.full` (the source data) or any earlier cohort;
 # dplyr::anti_join() is a convenient way to count exclusions
 trial_data |>
-  cohort_start("Assessed for eligibility") |>
+  cohort_start("Assessed for eligibility", id = id) |>
   cohort_define(
     consented = .full |> dplyr::filter(declined != 1),
     excluded = dplyr::anti_join(.full, consented, by = "id")
+  )
+
+# a grouped definition also defines one cohort per group
+trial_data |>
+  cohort_start("Assessed for eligibility", id = id) |>
+  cohort_define(
+    arm = .full |>
+      dplyr::filter(!is.na(treatment)) |>
+      dplyr::group_by(treatment)
   )
 }

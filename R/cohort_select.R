@@ -32,14 +32,9 @@
 #'   cohort_select(starts_with("treatment_"))
 #'
 cohort_select <- function(.data, ...) {
-  cohort <- tidyselect::eval_select(
-    rlang::expr(c(".full", ...)),
-    rlang::set_names(names(.data$data))
-  )
+  assert_cohort(.data)
 
-  if (!rlang::has_length(cohort)) {
-    return(.data)
-  }
+  cohort <- select_cohorts(.data, rlang::expr(c(".full", ...)))
 
   .data$data <- .data$data[cohort]
   labelled_cohorts <- intersect(names(cohort), names(.data$labels))

@@ -20,7 +20,7 @@ often for downstream analysis or deeper inspection.
 }
 \examples{
 cohorts <- trial_data |>
-  cohort_start("Assessed for eligibility") |>
+  cohort_start("Assessed for eligibility", id = id) |>
     cohort_define(
       consented = .full |> dplyr::filter(declined != 1),
       consented_chemonaive = consented |> dplyr::filter(prior_chemo != 1)

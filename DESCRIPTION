@@ -27,12 +27,14 @@ License: MIT + file LICENSE
 Encoding: UTF-8
 LazyData: true
 Imports:
+    cli,
     dplyr,
     ggplot2 (>= 3.4.0),
     ggtext,
     glue,
     grid,
     gridtext,
+    lifecycle,
     purrr,
     rlang,
     tidyselect
@@ -46,5 +48,5 @@ Depends:
     R (>= 4.1)
 URL: https://tgerke.github.io/ggconsort/, https://github.com/tgerke/ggconsort
 BugReports: https://github.com/tgerke/ggconsort/issues
-Config/roxygen2/version: 8.0.0
+Config/roxygen2/version: 8.1.0
 Config/Needs/website: rmarkdown

@@ -29,5 +29,7 @@ export(geom_consort_box)
 export(geom_consort_line)
 export(theme_consort)
 importFrom(ggplot2,ggplot)
-importFrom(rlang,"%||%")
-importFrom(rlang,.data)
+importFrom(rlang,
+  "%||%",
+  .data
+)

@@ -5,21 +5,18 @@ modify_list <- function(old, new) {
   old
 }
 
-d_quote <- function(x, collapse = NULL, sep = " ") {
-  # backwards compatible dQuote() for R < 3.6
-  opts <- options("useFancyQuotes" = 2)
-  on.exit(options(opts))
-  paste(dQuote(x), sep = sep, collapse = collapse)
-}
-
-assert_named <- function(x, arg_name = NULL) {
-  arg_name <- arg_name %||% rlang::quo_name(rlang::enquo(x))
-  if (is.null(names(x)) || !all(nzchar(names(x)))) {
-    stop("All items in `", arg_name, "` must be named.")
+assert_named <- function(x, arg = rlang::caller_arg(x),
+                         call = rlang::caller_env()) {
+  if (length(x) && (is.null(names(x)) || !all(nzchar(names(x))))) {
+    cli::cli_abort("All items in {.arg {arg}} must be named.", call = call)
   }
 }
 
 to_snake_case <- function(x) {
-  x <- strsplit(x, "[^[:alnum:]]")
-  vapply(x, paste, collapse = "_", character(1))
+  x <- tolower(gsub("[^[:alnum:]]+", "_", x))
+  gsub("^_+|_+$", "", x)
+}
+
+`%|NA|%` <- function(a, b) {
+  if (length(a) == 0 || is.na(a)) b else a
 }

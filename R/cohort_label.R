@@ -23,30 +23,21 @@ cohort_label <- function(.data, ...) {
   labels <- list(...)
   assert_named(labels, "...")
 
-  # check that all labels are length-1 strings
-  bad <- !vapply(
-    labels,
-    function(x) is.character(x) && length(x) == 1 && !is.na(x),
-    logical(1)
-  )
-  if (any(bad)) {
-    msg <- sprintf(
-      "%s must be a single string, not NA: %s",
-      ngettext(sum(bad), "Label", "Labels"),
-      d_quote(names(labels)[bad], collapse = ", ")
-    )
-    stop(msg)
+  bad <- names(labels)[!vapply(labels, rlang::is_string, logical(1))]
+  if (length(bad)) {
+    cli::cli_abort(c(
+      "Every label must be a single string.",
+      x = "Not a single string: {.val {bad}}."
+    ))
   }
 
-  # check that label names match cohort names
   unexpected <- setdiff(names(labels), names(.data$data))
   if (length(unexpected)) {
-    msg <- sprintf(
-      "Unknown cohort %s: %s",
-      ngettext(length(unexpected), "name", "names"),
-      d_quote(unexpected, collapse = ", ")
-    )
-    stop(msg)
+    cli::cli_abort(c(
+      "Can't label cohorts that are not defined.",
+      x = "Unknown cohort{?s}: {.val {unexpected}}.",
+      i = "Defined cohorts: {.val {names(.data$data)}}."
+    ))
   }
 
   .data$labels <- modify_list(.data$labels, labels)

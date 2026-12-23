@@ -439,7 +439,3 @@ consort_content_grid <- function(x) {
 
   grid::setChildren(x, do.call(grid::gList, c(edge_grobs, el_grobs)))
 }
-
-`%|NA|%` <- function(a, b) {
-  if (length(a) == 0 || is.na(a)) b else a
-}
