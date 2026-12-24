@@ -118,34 +118,36 @@ consort_layout_grobs <- function(layout, style, panel) {
   }
 
   # ---- box text -----------------------------------------------------------
-  runs <- lapply(
-    seq_len(nrow(boxes)),
-    function(i) {
-      text <- layout$text[[i]]
-      block_h <- text$n_lines * layout$line_height
-      if (text$single) {
-        text_left <- boxes$left[[i]] + (boxes$w[[i]] - text$width) / 2
-        text_top <- boxes$top[[i]] + (boxes$h[[i]] - block_h) / 2
-      } else {
-        text_left <- boxes$left[[i]] + layout$pad
-        text_top <- boxes$top[[i]] + layout$pad
-      }
-      data.frame(
-        x = text_left + text$runs$x,
-        y = text_top + (text$runs$line - 0.5) * layout$line_height,
-        text = text$runs$text,
-        bold = text$runs$bold,
-        color = rep(
+  # the runs of text or the bullets of every box, placed in the diagram
+  placed <- function(part) {
+    items <- lapply(
+      seq_len(nrow(boxes)),
+      function(i) {
+        text <- layout$text[[i]]
+        block_h <- text$n_lines * layout$line_height
+        if (text$single) {
+          text_left <- boxes$left[[i]] + (boxes$w[[i]] - text$width) / 2
+          text_top <- boxes$top[[i]] + (boxes$h[[i]] - block_h) / 2
+        } else {
+          text_left <- boxes$left[[i]] + layout$pad
+          text_top <- boxes$top[[i]] + layout$pad
+        }
+        item <- text[[part]]
+        item$x <- text_left + item$x
+        item$y <- text_top + (item$line - 0.5) * layout$line_height
+        item$color <- rep(
           ifelse(
             is.na(boxes$text_color[[i]]),
             style$label_color, boxes$text_color[[i]]
           ),
-          nrow(text$runs)
+          nrow(item)
         )
-      )
-    }
-  )
-  runs <- do.call(rbind, runs)
+        item
+      }
+    )
+    do.call(rbind, items)
+  }
+  runs <- placed("runs")
   text_grob <- if (is.null(runs) || !nrow(runs)) {
     NULL
   } else {
@@ -157,6 +159,19 @@ consort_layout_grobs <- function(layout, style, panel) {
         fontface = ifelse(runs$bold, "bold", "plain")
       ),
       name = "consort-text"
+    )
+  }
+  # text is centered on its line by the height of a capital, so a bullet at
+  # the middle of the line is at the middle of the capitals
+  bullets <- placed("bullets")
+  bullet_grob <- if (is.null(bullets) || !nrow(bullets)) {
+    NULL
+  } else {
+    grid::circleGrob(
+      x = x_unit(bullets$x), y = y_unit(bullets$y),
+      r = inches(bullet_diameter * layout$em / 2),
+      gp = grid::gpar(col = NA, fill = bullets$color),
+      name = "consort-bullets"
     )
   }
 
@@ -199,7 +214,7 @@ consort_layout_grobs <- function(layout, style, panel) {
   )
 
   children <- c(
-    list(lines, arrows), box_grobs, list(text_grob),
+    list(lines, arrows), box_grobs, list(text_grob, bullet_grob),
     unlist(stage_grobs, recursive = FALSE)
   )
   do.call(grid::gList, Filter(Negate(is.null), children))

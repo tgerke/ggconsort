@@ -141,6 +141,11 @@ diagrams made with 0.4.1 will look different.
 * `cohort_pull()` and `cohort_select()` check that they were given a
   ggconsort cohort.
 
+* `geom_consort()` draws bullets as small filled circles and no longer as
+  the bullet character. Outside Windows, the default encoding of R's `pdf()`
+  device has no bullet, so a diagram saved as a PDF showed a period in place
+  of each one, with a warning.
+
 ## Documentation
 
 * The package now follows the CONSORT 2025 statement (Hopewell et al.,

@@ -39,10 +39,10 @@
 <text x='319.83' y='246.59' style='font-size: 10.00px; fill: #1A1A1A; font-family: sans;' textLength='80.34px' lengthAdjust='spacingAndGlyphs'>Consented (n = 7)</text>
 <text x='225.81' y='300.09' style='font-size: 10.00px; fill: #1A1A1A; font-family: sans;' textLength='59.75px' lengthAdjust='spacingAndGlyphs'>Arm A (n = 2)</text>
 <text x='319.83' y='293.59' style='font-size: 10.00px; fill: #1A1A1A; font-family: sans;' textLength='59.75px' lengthAdjust='spacingAndGlyphs'>Arm B (n = 2)</text>
-<text x='319.83' y='306.59' style='font-size: 10.00px; fill: #1A1A1A; font-family: sans;' textLength='3.50px' lengthAdjust='spacingAndGlyphs'>•</text>
 <text x='326.11' y='306.59' style='font-size: 10.00px; fill: #1A1A1A; font-family: sans;' textLength='66.43px' lengthAdjust='spacingAndGlyphs'>Treated (n = 1)</text>
 <text x='434.17' y='300.09' style='font-size: 10.00px; fill: #1A1A1A; font-family: sans;' textLength='60.30px' lengthAdjust='spacingAndGlyphs'>Arm C (n = 3)</text>
 <text x='323.44' y='353.59' style='font-size: 10.00px; fill: #1A1A1A; font-family: sans;' textLength='73.11px' lengthAdjust='spacingAndGlyphs'>Analyzed (n = 7)</text>
+<circle cx='321.58' cy='303.15' r='1.25' style='stroke-width: 0.75; stroke: none; fill: #1A1A1A;' />
 <text x='0.00' y='14.56' style='font-size: 13.20px; font-family: sans;' textLength='111.52px' lengthAdjust='spacingAndGlyphs'>consort-three-arms</text>
 </g>
 </svg>

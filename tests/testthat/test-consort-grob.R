@@ -80,6 +80,31 @@ test_that("per-box colors override the style", {
   expect_equal(text$gp$col, c("black", "#8b0000"))
 })
 
+test_that("bullets are drawn as circles, which pdf() can draw in any encoding", {
+  consort <- test_cohort() |>
+    consort_box_add(
+      "excluded", row = 1, text_color = "#8b0000",
+      label = "Excluded (n = 3)\n\u2022 Declined (n = 2)\n- Moved (n = 1)"
+    )
+
+  # pdf() draws a period, with a warning, for a character outside its
+  # encoding, and outside Windows its default encoding has no bullet
+  expect_no_warning(diagram <- drawn_diagram(plot(consort)))
+
+  bullets <- grid::getGrob(diagram, "consort-bullets")
+  expect_s3_class(bullets, "circle")
+  expect_length(bullets$x, 2)
+  expect_equal(bullets$gp$fill, rep("#8b0000", 2))
+
+  text <- grid::getGrob(diagram, "consort-text")
+  expect_equal(
+    text$label, c("Excluded (n = 3)", "Declined (n = 2)", "Moved (n = 1)")
+  )
+  # each bullet is on the line of its text, and to the left of it
+  expect_equal(as.numeric(bullets$y), as.numeric(text$y)[2:3])
+  expect_true(all(as.numeric(bullets$x) < as.numeric(text$x)[2:3]))
+})
+
 test_that("a panel squeezed to nothing draws nothing instead of failing", {
   plot <- plot(test_consort(), margin_h = 500, margin_v = 500)
 

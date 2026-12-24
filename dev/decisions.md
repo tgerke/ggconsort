@@ -70,11 +70,38 @@ marquee was considered. Its documentation says it is built on the glyph
 rendering added in R 4.3.0, and that on a device without it the text falls
 back to polygons and rasters, which is slower and looks worse. It also adds
 compiled dependencies. A label here is a few lines of plain text, which
-grid can place directly on any device.
+grid can place directly.
 
 Given up: arbitrary HTML and Markdown in labels. Line breaks, bullets,
 indentation, and bold remain. Footnote markers have to be typed as Unicode
 superscripts or symbols.
+
+### Bullets are drawn as circles
+
+A bullet used to be the bullet character, U+2022. R's `pdf()` device can
+only draw the characters in its encoding, and outside Windows none of its
+default encodings has a bullet, so a saved PDF showed a period for each one,
+with a warning. PNG and SVG devices drew the character, which is how the
+README figures and the visual tests missed it. 0.4.1 did the same.
+
+A bullet is now a filled circle that the layout places at the middle of the
+capitals. It is a quarter of the font size across, about the size of the
+bullet in Arial. Setting the encoding in `consort_save()` was the smaller
+change, but `ggsave()` and knitr open the device themselves and would still
+have drawn periods. A test now draws a bulleted diagram on `pdf()` and
+fails on any warning.
+
+Given up: the bullet is no longer text, so text copied out of a PDF or SVG
+has the reasons without bullet characters. The deprecated
+`geom_consort_box()` layer is not changed. It passes the label to ggtext,
+bullet character included, and still shows a period on `pdf()`.
+
+Still decided by the device: every character a user types in a label.
+`pdf()` replaces the ones outside its encoding and warns (the
+greater-than-or-equal sign becomes ">="), and it draws a hyphen as the wider
+minus sign, which its help page documents. On macOS, `quartz(type = "pdf")`
+drew both as typed when it was tried. The help for `cairo_pdf()` says
+that device can include a much wider range of characters.
 
 ### Natural size, fixed gaps, scale to fit
 

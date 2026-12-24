@@ -1,11 +1,17 @@
 # Box labels are laid out by ggconsort itself rather than by a rich-text
 # package: a label is a few lines of text, and placing them directly gives
-# word wrapping, hanging indents for bullets, and identical output on every
-# graphics device.
+# word wrapping and hanging indents for bullets on any graphics device.
 #
 # The markup is deliberately small. Lines are separated by "\n" or <br>, a
 # line starting with a bullet character or "- " is a bullet, two leading
 # spaces indent a line one level, and **text** is bold.
+
+# A bullet is drawn as a filled circle and not as the bullet character:
+# outside Windows, the default encoding of pdf() has no bullet, and the
+# device prints a period in its place. These are the width a bullet takes up
+# and its diameter, as fractions of the font size, taken from Arial.
+bullet_advance <- 0.35
+bullet_diameter <- 0.25
 
 label_lines <- function(label) {
   # A newline right next to a <br> is only how the label was typed across
@@ -141,12 +147,14 @@ text_measurer <- function(style, scale = 1) {
 
 # Lays out parsed lines within `max_width` (inches). Returns the runs of
 # text to draw, each with the visual line it sits on and its offset from the
-# left of the text block, plus the block's width and number of lines.
+# left of the text block, the centers of the bullets in the same terms, and
+# the block's width and number of lines.
 layout_text <- function(lines, em, max_width, measure) {
   space <- measure("a a") - measure("aa")
-  bullet_width <- measure("\u2022") + space
+  bullet_width <- bullet_advance * em + space
 
   runs <- list()
+  bullets <- list()
   line_no <- 0L
   width <- 0
 
@@ -166,8 +174,8 @@ layout_text <- function(lines, em, max_width, measure) {
     for (k in seq_len(max(breaks, 1L))) {
       line_no <- line_no + 1L
       if (k == 1L && ln$bullet) {
-        runs[[length(runs) + 1L]] <- list(
-          line = line_no, x = indent, text = "\u2022", bold = FALSE
+        bullets[[length(bullets) + 1L]] <- list(
+          line = line_no, x = indent + bullet_advance * em / 2
         )
       }
       placed <- place_runs(
@@ -187,6 +195,10 @@ layout_text <- function(lines, em, max_width, measure) {
       x = vapply(runs, function(r) r$x, numeric(1)),
       text = vapply(runs, function(r) r$text, character(1)),
       bold = vapply(runs, function(r) r$bold, logical(1))
+    ),
+    bullets = data.frame(
+      line = vapply(bullets, function(b) b$line, integer(1)),
+      x = vapply(bullets, function(b) b$x, numeric(1))
     ),
     n_lines = line_no,
     width = width,

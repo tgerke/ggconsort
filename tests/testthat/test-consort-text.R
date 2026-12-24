@@ -105,10 +105,12 @@ test_that("layout_text() measures a block of lines", {
   expect_false(block$single)
   # "Header line" is 11 characters wide
   expect_equal(block$width, 1.1)
-  # the bullet sits at the left, its text one bullet and one space further in
-  expect_equal(block$runs$text, c("Header line", "\u2022", "Item one"))
-  expect_equal(block$runs$x, c(0, 0, 0.2))
-  expect_equal(block$runs$line, c(1L, 2L, 2L))
+  # a bullet takes up 0.35 em, and its text starts one space after that
+  expect_equal(block$runs$text, c("Header line", "Item one"))
+  expect_equal(block$runs$x, c(0, 0.135))
+  expect_equal(block$runs$line, c(1L, 2L))
+  # the bullet itself is not text: it is placed by its center
+  expect_equal(block$bullets, data.frame(line = 2L, x = 0.0175))
 })
 
 test_that("wrapped bullet text hangs under the text, not the bullet", {
@@ -117,15 +119,21 @@ test_that("wrapped bullet text hangs under the text, not the bullet", {
   )
 
   expect_equal(block$n_lines, 2L)
-  expect_equal(block$runs$text, c("\u2022", "Item one", "two"))
-  expect_equal(block$runs$x, c(0, 0.2, 0.2))
-  expect_equal(block$width, 1)
+  expect_equal(block$runs$text, c("Item one", "two"))
+  expect_equal(block$runs$x, c(0.135, 0.135))
+  expect_equal(block$bullets$line, 1L)
+  expect_equal(block$width, 0.935)
 })
 
 test_that("each indent level moves a line one em to the right", {
   block <- layout_text(label_lines("Top\n  Nested"), 0.1, Inf, fake_measure)
 
   expect_equal(block$runs$x, c(0, 0.1))
+  expect_equal(nrow(block$bullets), 0L)
+
+  nested <- layout_text(label_lines("- One\n  - Two"), 0.1, Inf, fake_measure)
+  expect_equal(nested$bullets$x, c(0.0175, 0.1175))
+  expect_equal(nested$runs$x, c(0.135, 0.235))
 })
 
 test_that("a change of font face starts a new run where the last one ends", {
