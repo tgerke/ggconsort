@@ -7,12 +7,13 @@
 #'
 #' @param ... The cohort to pull as an unquoted expression
 #'
-#' @return A tibble for a single cohort
+#' @return A tibble for a single cohort, or a named list of tibbles when
+#'   several are selected.
 #'
 #' @export
 #' @examples
 #' cohorts <- trial_data |>
-#'   cohort_start("Assessed for eligibility") |>
+#'   cohort_start("Assessed for eligibility", id = id) |>
 #'     cohort_define(
 #'       consented = .full |> dplyr::filter(declined != 1),
 #'       consented_chemonaive = consented |> dplyr::filter(prior_chemo != 1)
@@ -21,12 +22,11 @@
 #' cohorts |> cohort_pull(consented_chemonaive)
 
 cohort_pull <- function(.data, ...) {
-  cohort <- tidyselect::eval_select(
-    rlang::expr(c(...)),
-    rlang::set_names(names(.data$data))
-  )
+  assert_cohort(.data)
 
-  if (rlang::has_length(cohort, n = 1)) {
+  cohort <- select_cohorts(.data, rlang::expr(c(...)))
+
+  if (length(cohort) == 1) {
     return(.data$data[[cohort]])
   }
 

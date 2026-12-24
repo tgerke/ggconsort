@@ -14,7 +14,7 @@
 #' @examples
 #' cohorts <-
 #'   trial_data |>
-#'   cohort_start("Assessed for eligibility") |>
+#'   cohort_start("Assessed for eligibility", id = id) |>
 #'   cohort_define(
 #'     consented = .full |> dplyr::filter(declined != 1),
 #'     treatment_a = consented |> dplyr::filter(treatment == "Drug A"),
@@ -32,17 +32,22 @@
 #'   cohort_select(starts_with("treatment_"))
 #'
 cohort_select <- function(.data, ...) {
-  cohort <- tidyselect::eval_select(
-    rlang::expr(c(".full", ...)),
-    rlang::set_names(names(.data$data))
-  )
+  assert_cohort(.data)
 
-  if (!rlang::has_length(cohort)) {
-    return(.data)
-  }
+  cohort <- select_cohorts(.data, rlang::expr(c(".full", ...)))
 
   .data$data <- .data$data[cohort]
   labelled_cohorts <- intersect(names(cohort), names(.data$labels))
   .data$labels <- .data$labels[labelled_cohorts]
+
+  # exclusion steps only make sense while all their cohorts are still here
+  kept <- names(.data$data)
+  .data$flow <- Filter(
+    function(step) all(c(step$from, step$remaining, step$excluded) %in% kept),
+    .data$flow
+  )
+  if (!is.null(.data$current) && !.data$current %in% kept) {
+    .data$current <- NULL
+  }
   .data
 }

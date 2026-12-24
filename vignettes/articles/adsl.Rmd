@@ -1,0 +1,114 @@
+---
+title: "From ADSL to a CONSORT diagram"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  out.width = "100%",
+  fig.retina = 3
+)
+```
+
+A trial analyzed to CDISC standards has a subject-level analysis dataset,
+ADSL, with one record per subject. Most of what a CONSORT diagram reports is
+already in it, in variables the ADaM Implementation Guide defines. This
+article maps those variables onto `consort_trial()`.
+
+## The variables
+
+| Variable | ADaMIG label | Use in the diagram |
+|---|---|---|
+| `USUBJID` | Unique Subject Identifier | `id` |
+| `ARM` | Description of Planned Arm | `arm` |
+| `TRTSDT` | Date of First Exposure to Treatment | missing for a subject who was never treated |
+| `EOTSTT`, `DCTREAS` | End of Treatment Status, Reason for Discontinuation of Treatment | `discontinued` |
+| `EOSSTT`, `DCSREAS` | End of Study Status, Reason for Discontinuation from Study | `lost` |
+| `FASFL` | Full Analysis Set Population Flag | `not_analyzed` |
+
+Population flags such as `FASFL` are defined in each study's statistical
+analysis plan, so check that the one you use is the population of the
+primary analysis.
+
+`DCSREAS` records why a subject left the study, which is broader than the
+CONSORT line "Lost to follow-up for primary outcome". The example below
+relabels that line to say what the variable holds.
+
+## An example ADSL
+
+No ADSL ships with ggconsort. This one is made from the randomized
+patients of `trial_data`, with reasons in upper case as controlled
+terminology has them.
+
+```{r adsl, message = FALSE}
+library(ggconsort)
+library(dplyr)
+
+adsl <- trial_data |>
+  filter(!is.na(treatment)) |>
+  transmute(
+    USUBJID = paste0("GGC-001-", id),
+    ARM = treatment,
+    TRTSDT = if_else(not_received == 1, as.Date(NA), as.Date("2026-01-15")),
+    EOTSTT = if_else(discontinued == 1, "DISCONTINUED", "COMPLETED"),
+    DCTREAS = toupper(discontinued_reason),
+    EOSSTT = if_else(lost_to_followup == 1, "DISCONTINUED", "COMPLETED"),
+    DCSREAS = toupper(lost_to_followup_reason),
+    FASFL = if_else(not_analyzed == 1, "N", "Y")
+  )
+
+head(adsl)
+```
+
+## The diagram
+
+Reason columns go in as they are, after a helper puts them in sentence case.
+The other two losses are expressions that give an indicator.
+
+```{r trial}
+sentence_case <- function(x) {
+  # missing values must stay missing: they mean the loss didn't happen
+  if_else(is.na(x), NA_character_, paste0(substr(x, 1, 1), tolower(substring(x, 2))))
+}
+
+study <- adsl |>
+  mutate(across(c(DCTREAS, DCSREAS), sentence_case)) |>
+  consort_trial(
+    arm = ARM,
+    id = USUBJID,
+    not_received = is.na(TRTSDT),
+    discontinued = DCTREAS,
+    lost = DCSREAS,
+    not_analyzed = FASFL != "Y",
+    labels = consort_labels(
+      lost = "Discontinued study",
+      analyzed = "Included in full analysis set",
+      not_analyzed = "Excluded from full analysis set"
+    )
+  )
+```
+
+```{r trial-plot, fig.width = consort_size(study)[["width"]], fig.height = consort_size(study)[["height"]], fig.alt = consort_alt_text(study)}
+study
+```
+
+Every subject in this ADSL was randomized, so the diagram starts at
+randomization. Screening numbers usually live outside ADSL. If you have them
+in the same data frame, with `ARM` missing for subjects who were not
+randomized, the screening boxes are drawn too, and `excluded` gives the
+reasons for exclusion.
+
+An indicator gives a count without reasons. CONSORT asks for a reason for
+every exclusion from the analysis, so if your data records why a subject is
+outside the full analysis set, pass that column as `not_analyzed` in place
+of the flag.
+
+## Checking against the tables
+
+Because the cohorts behind the diagram are data frames, its numbers can
+be checked against an independently programmed disposition table.
+
+```{r summary}
+summary(study)
+```

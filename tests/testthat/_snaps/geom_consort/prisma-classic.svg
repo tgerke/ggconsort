@@ -1,0 +1,51 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<svg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' class='svglite' data-engine-version='2.0' width='720.00pt' height='576.00pt' viewBox='0 0 720.00 576.00'>
+<defs>
+  <style type='text/css'><![CDATA[
+    .svglite line, .svglite polyline, .svglite polygon, .svglite path, .svglite rect, .svglite circle {
+      fill: none;
+      stroke: #000000;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-miterlimit: 10.00;
+    }
+  ]]></style>
+</defs>
+<rect width='100%' height='100%' style='stroke: none; fill: #FFFFFF;'/>
+<defs>
+  <clipPath id='cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA='>
+    <rect x='0.00' y='0.00' width='720.00' height='576.00' />
+  </clipPath>
+</defs>
+<g clip-path='url(#cpMC4wMHw3MjAuMDB8MC4wMHw1NzYuMDA=)'>
+<rect x='0.00' y='0.00' width='720.00' height='576.00' style='stroke-width: 0.00; stroke: none;' />
+<polyline points='207.78,301.58 207.78,353.93 ' style='stroke-width: 0.32; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='204.95,349.02 207.78,353.93 210.62,349.02 ' style='stroke-width: 0.32; stroke-linecap: butt; stroke-linejoin: miter; fill: #000000;' />
+<polyline points='270.27,278.21 292.27,278.21 ' style='stroke-width: 0.32; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='287.36,281.04 292.27,278.21 287.36,275.37 ' style='stroke-width: 0.32; stroke-linecap: butt; stroke-linejoin: miter; fill: #000000;' />
+<polyline points='270.27,364.66 292.27,364.66 ' style='stroke-width: 0.32; stroke-linecap: butt; stroke-linejoin: miter;' />
+<polygon points='287.36,367.49 292.27,364.66 287.36,361.82 ' style='stroke-width: 0.32; stroke-linecap: butt; stroke-linejoin: miter; fill: #000000;' />
+<rect x='145.30' y='254.83' width='124.97' height='46.75' style='stroke-width: 0.53; stroke-linejoin: miter; fill: #FFFFFF;' />
+<rect x='292.27' y='248.51' width='321.48' height='59.40' style='stroke-width: 0.53; stroke-linejoin: miter; fill: #FFFFFF;' />
+<rect x='145.30' y='353.93' width='124.97' height='21.45' style='stroke-width: 0.53; stroke-linejoin: miter; fill: #FFFFFF;' />
+<rect x='292.27' y='353.93' width='321.48' height='21.45' style='stroke-width: 0.53; stroke-linejoin: miter; fill: #FFFFFF;' />
+<text x='149.70' y='269.34' style='font-size: 11.00px; font-family: sans;' textLength='116.17px' lengthAdjust='spacingAndGlyphs'>Records identified from:</text>
+<text x='149.70' y='281.99' style='font-size: 11.00px; font-family: sans;' textLength='87.76px' lengthAdjust='spacingAndGlyphs'>Databases (n = 8)</text>
+<text x='149.70' y='294.64' style='font-size: 11.00px; font-family: sans;' textLength='81.63px' lengthAdjust='spacingAndGlyphs'>Registers (n = 2)</text>
+<text x='296.67' y='263.02' style='font-size: 11.00px; font-family: sans;' textLength='174.90px' lengthAdjust='spacingAndGlyphs'>Records removed before screening:</text>
+<text x='303.58' y='275.67' style='font-size: 11.00px; font-family: sans;' textLength='86.53px' lengthAdjust='spacingAndGlyphs'>Duplicates (n = 2)</text>
+<text x='303.58' y='288.32' style='font-size: 11.00px; font-family: sans;' textLength='305.78px' lengthAdjust='spacingAndGlyphs'>Marked ineligible by automation tools, a reason long enough to</text>
+<text x='303.58' y='300.97' style='font-size: 11.00px; font-family: sans;' textLength='59.00px' lengthAdjust='spacingAndGlyphs'>wrap (n = 1)</text>
+<text x='163.60' y='368.44' style='font-size: 11.00px; font-family: sans;' textLength='88.37px' lengthAdjust='spacingAndGlyphs'>Consented (n = 7)</text>
+<text x='381.01' y='368.44' style='font-size: 11.00px; font-family: sans;' textLength='144.01px' lengthAdjust='spacingAndGlyphs'>Declined to participate (n = 3)</text>
+<circle cx='298.59' cy='271.88' r='1.38' style='stroke-width: 0.75; stroke: none; fill: #000000;' />
+<circle cx='298.59' cy='284.53' r='1.38' style='stroke-width: 0.75; stroke: none; fill: #000000;' />
+<polygon points='148.60,220.93 610.45,220.93 610.32,220.92 610.85,220.90 611.37,220.80 611.87,220.61 612.33,220.34 612.74,220.01 613.09,219.61 613.38,219.16 613.58,218.67 613.71,218.16 613.75,217.63 613.75,217.63 613.75,202.78 613.75,202.78 613.71,202.25 613.58,201.73 613.38,201.24 613.09,200.79 612.74,200.40 612.33,200.06 611.87,199.79 611.37,199.61 610.85,199.50 610.45,199.48 148.60,199.48 148.99,199.50 148.46,199.48 147.94,199.54 147.43,199.69 146.95,199.92 146.51,200.22 146.13,200.59 145.81,201.01 145.56,201.48 145.39,201.99 145.31,202.51 145.30,202.78 145.30,217.63 145.31,217.36 145.31,217.89 145.39,218.42 145.56,218.92 145.81,219.39 146.13,219.81 146.51,220.18 146.95,220.48 147.43,220.71 147.94,220.86 148.46,220.92 ' style='stroke-width: 0.53; fill: #FFC000;' />
+<text x='379.53' y='213.99' text-anchor='middle' style='font-size: 11.00px; font-family: sans;' textLength='249.51px' lengthAdjust='spacingAndGlyphs'>Identification of studies via databases and registers</text>
+<polygon points='109.55,313.49 124.40,313.49 124.26,313.49 124.79,313.46 125.31,313.36 125.81,313.17 126.27,312.90 126.68,312.57 127.03,312.17 127.32,311.72 127.53,311.23 127.65,310.72 127.70,310.19 127.70,310.19 127.70,246.23 127.70,246.23 127.65,245.70 127.53,245.18 127.32,244.69 127.03,244.24 126.68,243.85 126.27,243.51 125.81,243.24 125.31,243.06 124.79,242.95 124.40,242.93 109.55,242.93 109.94,242.95 109.41,242.93 108.89,242.99 108.38,243.14 107.90,243.37 107.46,243.67 107.08,244.04 106.76,244.46 106.51,244.93 106.34,245.44 106.26,245.96 106.25,246.23 106.25,310.19 106.26,309.92 106.26,310.45 106.34,310.98 106.51,311.48 106.76,311.95 107.08,312.38 107.46,312.74 107.90,313.05 108.38,313.27 108.89,313.42 109.41,313.49 ' style='stroke-width: 0.53; fill: #9BC0FC;' />
+<text transform='translate(120.76,278.21) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: sans;' textLength='61.76px' lengthAdjust='spacingAndGlyphs'>Identification</text>
+<polygon points='109.55,393.83 124.40,393.83 124.26,393.83 124.79,393.80 125.31,393.70 125.81,393.51 126.27,393.24 126.68,392.91 127.03,392.51 127.32,392.06 127.53,391.57 127.65,391.06 127.70,390.53 127.70,390.53 127.70,338.79 127.70,338.79 127.65,338.26 127.53,337.74 127.32,337.26 127.03,336.81 126.68,336.41 126.27,336.07 125.81,335.81 125.31,335.62 124.79,335.51 124.40,335.49 109.55,335.49 109.94,335.51 109.41,335.49 108.89,335.56 108.38,335.70 107.90,335.93 107.46,336.23 107.08,336.60 106.76,337.02 106.51,337.50 106.34,338.00 106.26,338.52 106.25,338.79 106.25,390.53 106.26,390.26 106.26,390.79 106.34,391.32 106.51,391.82 106.76,392.29 107.08,392.72 107.46,393.08 107.90,393.39 108.38,393.61 108.89,393.76 109.41,393.83 ' style='stroke-width: 0.53; fill: #9BC0FC;' />
+<text transform='translate(120.76,364.66) rotate(-90)' text-anchor='middle' style='font-size: 11.00px; font-family: sans;' textLength='49.54px' lengthAdjust='spacingAndGlyphs'>Screening</text>
+<text x='0.00' y='14.56' style='font-size: 13.20px; font-family: sans;' textLength='83.64px' lengthAdjust='spacingAndGlyphs'>prisma-classic</text>
+</g>
+</svg>

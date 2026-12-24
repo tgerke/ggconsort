@@ -17,3 +17,47 @@ authors:
 
 navbar:
   bg: primary
+
+reference:
+- title: A diagram in one call
+  desc: >
+    The CONSORT 2025 diagram of a randomized trial, and the attrition diagram
+    of any other flow.
+  contents:
+  - consort_trial
+  - consort_labels
+  - cohort_exclude
+  - consort_flow
+- title: Count cohorts
+  desc: Define, label, check, and extract the cohorts behind a diagram.
+  contents:
+  - cohort_start
+  - cohort_define
+  - cohort_label
+  - cohort_check
+  - cohort_count
+  - cohort_pull
+  - cohort_select
+- title: Lay out a diagram by hand
+  contents:
+  - consort_box_add
+- title: Draw and save
+  contents:
+  - geom_consort
+  - plot.ggconsort
+  - theme_consort
+  - consort_size
+  - consort_alt_text
+- title: Data
+  contents:
+  - trial_data
+
+articles:
+- title: Diagrams
+  navbar: ~
+  contents:
+  - articles/consort
+  - articles/cohort
+  - articles/adsl
+  - articles/custom
+  - articles/prisma

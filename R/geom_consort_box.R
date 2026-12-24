@@ -1,9 +1,11 @@
-#' @rdname geom_consort
+#' @rdname geom_consort_legacy
 #' @export
 geom_consort_box <- function(
   label_color = "black", label_size = 11, label_height = 1,
   ...
 ) {
+  lifecycle::deprecate_warn("0.5.0", "geom_consort_box()", "geom_consort()")
+  rlang::check_installed("ggtext", reason = "for `geom_consort_box()`.")
   ggtext::geom_richtext(
     ggplot2::aes(
       x = .data$box_x, y = .data$box_y, label = .data$label,

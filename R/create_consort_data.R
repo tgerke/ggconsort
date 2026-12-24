@@ -14,53 +14,8 @@
 #' @keywords internal
 #' @export
 create_consort_data <- function(.data, ...) {
-  if (!inherits(.data, "ggconsort")) {
-    stop(
-      "`.data` must be a ggconsort object with diagram elements added by ",
-      "`consort_box_add()`, `consort_arrow_add()`, or `consort_line_add()`.",
-      call. = FALSE
-    )
-  }
-
-  # columns that only some element types (or newer ggconsort versions) add
-  elements <- .data$consort
-  optional_defaults <- list(
-    hjust = NA_real_, vjust = NA_real_,
-    row = NA_real_, row2 = NA_real_, col = NA_real_, col2 = NA_real_,
-    stage_fill = NA_character_, angle = NA_real_, tee_group = NA_character_,
-    box_fill = NA_character_, border_color = NA_character_,
-    text_color = NA_character_
-  )
-  for (nm in names(optional_defaults)) {
-    if (!nm %in% names(elements)) elements[[nm]] <- optional_defaults[[nm]]
-  }
-
+  elements <- consort_elements(.data)
   is_box <- elements$type == "box"
-  grid_mode <- any(is_box & !is.na(elements$row))
-  if (grid_mode && any(is_box & is.na(elements$row))) {
-    stop(
-      "All boxes must use the same layout: either `row`/`col` grid ",
-      "positions or `x`/`y` coordinates, not a mixture.",
-      call. = FALSE
-    )
-  }
-  if (!grid_mode && any(elements$type == "stage")) {
-    stop(
-      "`consort_stage_add()` requires a row/column layout; ",
-      "give your boxes `row`/`col` positions.",
-      call. = FALSE
-    )
-  }
-  is_edge <- elements$type %in% c("arrow", "line")
-  has_explicit <- !is.na(elements$start_x) | !is.na(elements$start_y) |
-    !is.na(elements$end_x) | !is.na(elements$end_y)
-  if (grid_mode && any(is_edge & has_explicit)) {
-    stop(
-      "Explicit arrow/line coordinates (`start_x`, `end_y`, ...) are not ",
-      "available in a row/column layout; connect boxes by name instead.",
-      call. = FALSE
-    )
-  }
 
   consort_boxes <- elements |>
     dplyr::filter(.data$type == "box") |>

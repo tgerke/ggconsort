@@ -1,3 +1,162 @@
+# ggconsort 0.5.0
+
+This release follows the CONSORT 2025 statement, checks the counts it
+draws, and replaces the rendering engine. Several defaults change, so
+diagrams made with 0.4.1 will look different.
+
+## Breaking changes
+
+* Diagrams have a new default look: thin dark gray rules, slightly rounded
+  boxes, more padding, and stage labels as bold text in the margin. Use
+  `geom_consort(style = "classic")` for the look of the official CONSORT and
+  PRISMA templates, with black square boxes and blue stage badges.
+
+* A row/column diagram is now laid out at a natural size, with fixed gaps,
+  and centered in the plot, where it used to stretch to fill the device. On
+  a device smaller than that size the whole diagram is scaled down, text
+  included. `row_gap` no longer has an automatic mode, and it and the other
+  lengths in `geom_consort()` (`box_r`, `box_padding`) are multiples of
+  `label_size`, not lines of the plot's base font.
+
+* `col = "side"` and `col = "left"` now hang a box off the main column, with
+  its near edge a fixed gap from the flow. They used to be aliases for
+  columns 1 and -1, which centered an exclusion box over a study arm.
+
+* `equal_columns` defaults to `TRUE`, and columns mirrored about the main
+  column (study arms) share a width. Boxes side by side in grid columns
+  share a height.
+
+* Box labels are laid out by ggconsort and no longer by gridtext. Labels
+  support line breaks (`<br>` or a newline), bullets, indentation, and bold
+  (`**bold**` or `<b>`). Other HTML tags are removed with a warning, and
+  other Markdown is left as typed.
+
+* `consort_stage_add()` takes its look from the style. Its `fill` defaults
+  to `NULL`; give a fill to force a filled badge.
+
+* `cohort_define()` errors when a definition reuses the name of an existing
+  cohort. Redefining used to replace the cohort, and its count, without a
+  message.
+
+* Plotting errors when an arrow or line names a box that does not exist. The
+  edge used to be left out of the figure without a message. Duplicate box
+  names and edges with no start or end are errors too.
+
+* `consort_box_add()` errors when a box named after a cohort has neither a
+  `label` argument nor a cohort label, instead of drawing " (n = 938)".
+
+* gridtext, ggtext, and purrr are no longer imported. ggconsort now has 25
+  recursive dependencies, down from 44.
+
+## Deprecated
+
+* Placing boxes at explicit `x`/`y` coordinates, with `hjust`/`vjust`, and
+  starting or ending arrows at `start_x`, `start_y`, `end_x`, `end_y`. Use a
+  `row`/`col` layout, which needs no coordinates.
+
+* `geom_consort_box()`, `geom_consort_arrow()`, and `geom_consort_line()`,
+  the layers that predate `geom_consort()`. `geom_consort_box()` now needs
+  ggtext to be installed.
+
+## New features
+
+* New `consort_trial()` builds the CONSORT 2025 flow diagram of a randomized
+  trial in one call, from participant-level data: enrollment, allocation to
+  any number of arms, follow-up, and analysis, with the reasons for each
+  loss where the data has them. It defines and labels the cohorts behind the
+  diagram (for example `analyzed.drug_a`), so an analysis can use the data
+  frames the diagram counted.
+  `consort_labels()` sets the wording, including the British spelling of the
+  official template.
+
+* New `cohort_exclude()` is one step of an attrition flow: it splits a
+  cohort into those who remain and those excluded, with reasons given as
+  `condition ~ "reason"` formulas or a reason column. A condition that is
+  `NA` for a participant still in the cohort is an error, where a `filter()`
+  would drop them from the diagram. New `consort_flow()` draws a chain of
+  these steps.
+
+* New `cohort_check()` asserts that cohorts defined by hand add up: nobody
+  in two parts of a split, and nobody missing from all of them.
+
+* `cohort_start()` gains an `id` argument naming the column that identifies a
+  participant. With it, every count is a number of distinct ids, so data with
+  several rows per participant is counted correctly, and `cohort_define()`
+  checks that each cohort keeps the id column and stays within the source
+  data.
+
+* `cohort_count_bullets()` gains `.by`, which takes the bullets from a reason
+  column in the header cohort ("Adverse event (n = 9)", ...) so a box can
+  give reasons without one cohort per reason. The bullets always add up to
+  the header; missing reasons are shown as `.missing`.
+
+* New `consort_size()` reports the size a diagram needs, and
+  `consort_save()` saves it at that size, so figures no longer have to be
+  sized by trial and error.
+
+* New `consort_alt_text()` describes a diagram in words, from the same
+  labels and counts that are drawn. `ggplot()` sets it as the plot's alt
+  text.
+
+* `geom_consort()` gains `style`, `box_width` (labels wrap at this width,
+  with wrapped bullet text aligned under the text), and `col_gap`.
+
+* `consort_arrow_add()` and `consort_line_add()` accept a vector `start`,
+  which merges several boxes into one: the reverse of the T-split drawn for
+  a vector `end`.
+
+* A stage label that spans columns stretches across them, as a header bar,
+  and in the classic style a rotated badge stretches over the rows it
+  spans, as in the PRISMA 2020 template.
+
+* `plot()` and `print()` for `ggconsort` objects pass `...` to
+  `geom_consort()`, e.g. `plot(x, style = "classic")`.
+
+* `consort_box_add()` warns when a hand-written `label` on a box named after
+  a cohort shows a count that differs from the cohort's.
+
+* `trial_data` gains `not_received` and a reason column for each loss
+  (`not_received_reason`, `discontinued_reason`, `lost_to_followup_reason`,
+  `not_analyzed_reason`), which is what the CONSORT 2025 flow diagram
+  reports. The existing columns are unchanged.
+
+* Errors are raised with cli and name the function and argument at fault.
+
+## Bug fixes
+
+* An arrow to a box in another column and row is drawn in full, as an
+  elbow. It used to be only the horizontal part, which floated free unless
+  another arrow happened to run down the same column.
+
+* A grouped definition in `cohort_define()` names its per-group cohorts
+  `<cohort>.<group>` (for example `arm.drug_a`), as intended. They were
+  named `.Drug_A`.
+
+* `cohort_define()` evaluates definitions in the calling environment, so
+  they can use variables local to a function.
+
+* `cohort_count_adorn()` shows a cohort without a label under its name
+  instead of "NA" or an empty string.
+
+* `cohort_pull()` and `cohort_select()` check that they were given a
+  ggconsort cohort.
+
+* `geom_consort()` draws bullets as small filled circles and no longer as
+  the bullet character. Outside Windows, the default encoding of R's `pdf()`
+  device has no bullet, so a diagram saved as a PDF showed a period in place
+  of each one, with a warning.
+
+## Documentation
+
+* The package now follows the CONSORT 2025 statement (Hopewell et al.,
+  2025), which replaces CONSORT 2010. The CONSORT article builds the 2025
+  flow diagram: receipt of the allocated intervention, discontinuation and
+  loss to follow-up for the primary outcome as separate lines, the number
+  analyzed for the primary outcome, and a reason for every loss.
+
+* README and article figures are sized with `consort_size()` and described
+  with `consort_alt_text()`.
+
 # ggconsort 0.4.1
 
 * CRAN submission: polished `Description` field, fixed a dead CONSORT

@@ -5,7 +5,7 @@
 \alias{cohort_count_int}
 \alias{cohort_count_adorn}
 \alias{cohort_count_bullets}
-\title{Count the number of rows in each ggconsort cohort}
+\title{Count the participants in each ggconsort cohort}
 \usage{
 cohort_count(.data, ...)
 
@@ -13,7 +13,13 @@ cohort_count_int(.data, ...)
 
 cohort_count_adorn(.data, ..., .label_fn = NULL)
 
-cohort_count_bullets(.data, ..., .label_fn = NULL)
+cohort_count_bullets(
+  .data,
+  ...,
+  .label_fn = NULL,
+  .by = NULL,
+  .missing = "Not reported"
+)
 }
 \arguments{
 \item{.data}{A \code{ggconsort_cohort} object}
@@ -25,34 +31,46 @@ cohort names, or \pkg{tidyselect} helpers such as
 \item{.label_fn}{An optional custom function for formatting cohort counts.
 It is called once per cohort with the arguments \code{label},
 \code{count}, and \code{cohort}, and should return a single string.}
+
+\item{.by}{A column of the header cohort holding one reason per
+participant, as an unquoted name. The bullets are then its values with
+their counts, most frequent first (or in level order, for a factor),
+and they always sum to the header count.}
+
+\item{.missing}{The bullet text for participants whose \code{.by} value is
+missing.}
 }
 \value{
-A \code{tibble} with cohort name, row number total, and label.
+A \code{tibble} with cohort name, count, and label.
 }
 \description{
-Count the number of rows in each ggconsort cohort
+Counts are distinct values of the \code{id} column declared in
+\code{\link[=cohort_start]{cohort_start()}}, or rows when no \code{id} was given.
 }
 \section{Functions}{
 \itemize{
-\item \code{cohort_count()}: Returns a tibble with cohort name, row number total
+\item \code{cohort_count()}: Returns a tibble with cohort name, count
 and label.
 
 \item \code{cohort_count_int()}: Returns a named vector with cohort counts.
 
 \item \code{cohort_count_adorn()}: Returns a cohort count in "(n = )" or
 other custom format. By default, counts are formatted with comma
-separators, e.g. "Randomized (n = 5,932,291)".
+separators, e.g. "Randomized (n = 5,932,291)". A cohort without a label
+is shown under its name.
 
 \item \code{cohort_count_bullets()}: Returns a multi-line box label: the first
 selected cohort becomes the header line and the rest become bullet
 points, e.g. for the "Excluded" box of a CONSORT diagram:
 "Excluded (n = 262)" followed by one bulleted line per reason.
-Each line is formatted as by \code{cohort_count_adorn()}.
+Each line is formatted as by \code{cohort_count_adorn()}. With \code{.by}, the
+bullets are instead the values of a column in the header cohort, so a
+box can give reasons without one cohort per reason.
 
 }}
 \examples{
 cohorts <- trial_data |>
-  cohort_start("Assessed for eligibility") |>
+  cohort_start("Assessed for eligibility", id = id) |>
     cohort_define(
       consented = .full |> dplyr::filter(declined != 1),
       consented_chemonaive = consented |> dplyr::filter(prior_chemo != 1)
@@ -78,4 +96,11 @@ cohorts |>
 
 cohorts |>
   cohort_count_bullets(consented, consented_chemonaive)
+
+# reasons taken from a column
+trial_data |>
+  cohort_start("Assessed for eligibility", id = id) |>
+  cohort_define(discontinued = .full |> dplyr::filter(discontinued == 1)) |>
+  cohort_label(discontinued = "Discontinued intervention") |>
+  cohort_count_bullets(discontinued, .by = discontinued_reason)
 }

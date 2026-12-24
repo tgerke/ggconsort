@@ -12,7 +12,8 @@ cohort_pull(.data, ...)
 \item{...}{The cohort to pull as an unquoted expression}
 }
 \value{
-A tibble for a single cohort
+A tibble for a single cohort, or a named list of tibbles when
+several are selected.
 }
 \description{
 Pull a single tibble from a \code{ggconsort_cohort} object,
@@ -20,7 +21,7 @@ often for downstream analysis or deeper inspection.
 }
 \examples{
 cohorts <- trial_data |>
-  cohort_start("Assessed for eligibility") |>
+  cohort_start("Assessed for eligibility", id = id) |>
     cohort_define(
       consented = .full |> dplyr::filter(declined != 1),
       consented_chemonaive = consented |> dplyr::filter(prior_chemo != 1)

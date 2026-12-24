@@ -5,223 +5,219 @@
 
 <!-- badges: start -->
 
+[![R-CMD-check](https://github.com/tgerke/ggconsort/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/tgerke/ggconsort/actions/workflows/R-CMD-check.yaml)
 <!-- badges: end -->
 
 ## Overview
 
-The goal of ggconsort is to provide convenience functions for creating
-[CONSORT diagrams](https://www.consort-spirit.org/)
-with ggplot2. ggconsort segments CONSORT creation into two stages: (1)
-counting and annotation at the time of data wrangling, and (2) diagram
-layout and aesthetic design. With the introduction of a
-`ggconsort_cohort` class, stage (1) can be accomplished within dplyr
-chains. Specifically, the following functions are implemented inside a
-dplyr chain to define a `ggconsort_cohort`:
+ggconsort draws participant flow diagrams with ggplot2: the
+[CONSORT](https://www.consort-spirit.org/) diagram of a randomized
+trial, the attrition diagram of a cohort study, or a PRISMA diagram.
 
-- `cohort_start()` initializes a `ggconsort_cohort` object which
-  contains a labeled copy of the source data
-- `cohort_define()` constructs cohorts that are variations of the source
-  data or other cohorts
-- `cohort_label()` adds labels to each named cohort within the
-  `ggconsort_cohort` object
+Every number in a diagram is counted from a cohort, a data frame that
+ggconsort keeps with the diagram. The counts are computed from your
+data, and the same data frames are there for the analysis.
 
-Stage 2 makes use of three ggconsort `consort_` verbs which equip the
-`ggconsort_cohort` object with `ggconsort` properties. The `ggconsort`
-object can be viewed with ggplot via `geom_consort() + theme_consort()`.
-`plot` and `print` methods are also available for the `ggconsort` object
-for visually iterative development.
+There are three ways to work, from least to most control:
 
-- `consort_box_add()` adds a text box to the CONSORT diagram, at a
-  `row`/`col` grid position (laid out automatically at draw time) or at
-  explicit coordinates
-- `consort_arrow_add()` adds an arrow to the CONSORT diagram
-- `consort_line_add()` adds a line (without an arrow head) the CONSORT
-  diagram
-- `consort_stage_add()` adds a stage badge (e.g. “Allocation”) to a
-  row/column layout
+- `consort_trial()` builds the CONSORT 2025 diagram of a randomized
+  trial in one call.
+- `cohort_exclude()` records one step of an attrition flow, and
+  `consort_flow()` draws the steps.
+- `cohort_define()` defines any cohort with dplyr code, and
+  `consort_box_add()` and `consort_arrow_add()` place boxes and arrows
+  on a grid.
+
+All three make the same kind of object, so a diagram started one way can
+be finished another.
 
 ## Installation
 
-You can install the released version of ggconsort from
-[GitHub](https://github.com/tgerke/ggconsort) with:
+Install ggconsort from [GitHub](https://github.com/tgerke/ggconsort)
+with:
 
 ``` r
-# install.packages("devtools")
-devtools::install_github("tgerke/ggconsort")
+# install.packages("pak")
+pak::pak("tgerke/ggconsort")
 ```
 
-## Usage
+## A randomized trial
 
-To demonstrate usage, we use a simulated dataset within ggconsort called
-`trial_data`, which contains 1200 patients who were approached to
-participate in a randomized trial comparing Drug A to Drug B.
+`trial_data` is a simulated dataset that ships with ggconsort: 1,200
+patients who were approached about a trial comparing Drug A to Drug B,
+with one row per patient.
 
 ``` r
 library(ggconsort)
 
 head(trial_data)
-#> # A tibble: 6 × 8
-#>      id declined prior_chemo bone_mets treatment lost_to_followup discontinued
-#>   <int>    <int>       <int>     <int> <chr>                <int>        <int>
-#> 1 65464        0           0         0 Drug A                   0            0
-#> 2 48228        0           0         0 Drug B                   0            0
-#> 3 92586        0           0         0 Drug A                   0            0
-#> 4 70176        0           0         0 Drug B                   0            0
-#> 5 89052        0           0         0 Drug A                   0            0
-#> 6 97333        0           0         0 Drug B                   0            0
-#> # ℹ 1 more variable: not_analyzed <int>
+#> # A tibble: 6 × 13
+#>      id declined prior_chemo bone_mets treatment not_received
+#>   <int>    <int>       <int>     <int> <chr>            <int>
+#> 1 65464        0           0         0 Drug A               0
+#> 2 48228        0           0         0 Drug B               0
+#> 3 92586        0           0         0 Drug A               0
+#> 4 70176        0           0         0 Drug B               0
+#> 5 89052        0           0         0 Drug A               0
+#> 6 97333        0           0         0 Drug B               0
+#> # ℹ 7 more variables: not_received_reason <chr>, discontinued <int>,
+#> #   discontinued_reason <chr>, lost_to_followup <int>,
+#> #   lost_to_followup_reason <chr>, not_analyzed <int>,
+#> #   not_analyzed_reason <chr>
 ```
 
-Of the 1200 approached patients, only a subset were ultimately
-randomized: some declined to participate or were ineligible (due to
-prior chemotherapy or bone metastasis). We will use ggconsort verbs and
-geoms to count the patient flow and represent the process in a CONSORT
-diagram.
-
-We first define the `ggconsort_cohort` object (`study_cohorts`) in the
-following dplyr chain.
+`consort_trial()` takes the column holding the allocated arm and a
+description of each kind of loss. Below, `excluded` is a set of
+conditions tried in order, and the others are columns that hold a reason
+for the patients affected and are missing for everyone else.
 
 ``` r
-library(dplyr)
+study <- consort_trial(
+  trial_data,
+  arm = treatment,
+  id = id,
+  excluded = c(
+    declined == 1 ~ "Declined to participate",
+    prior_chemo == 1 ~ "Prior chemotherapy",
+    bone_mets == 1 ~ "Bone metastasis"
+  ),
+  not_received = not_received_reason,
+  discontinued = discontinued_reason,
+  lost = lost_to_followup_reason,
+  not_analyzed = not_analyzed_reason
+)
+```
 
-study_cohorts <- 
-  trial_data |>
-  cohort_start("Assessed for eligibility") |>
-  # Define cohorts using named expressions --------------------
-  # Notice that you can use previously defined cohorts in subsequent steps
-  cohort_define(
-    consented = .full |> filter(declined != 1),
-    consented_chemonaive = consented |> filter(prior_chemo != 1),
-    randomized = consented_chemonaive |> filter(bone_mets != 1),
-    treatment_a = randomized |> filter(treatment == "Drug A"),
-    treatment_b = randomized |> filter(treatment == "Drug B"),
-    # anti_join is useful for counting exclusions -------------
-    excluded = anti_join(.full, randomized, by = "id"),
-    excluded_declined = anti_join(.full, consented, by = "id"),
-    excluded_chemo = anti_join(consented, consented_chemonaive, by = "id"),
-    excluded_mets = anti_join(consented_chemonaive, randomized, by = "id")
-  ) |>
-  # Provide text labels for cohorts ---------------------------
-  cohort_label(
+Printing the result draws the diagram.
+
+``` r
+study
+```
+
+<img src="man/figures/README-trial-plot-1.png" alt="Flow diagram. Enrollment: Assessed for eligibility (n = 1,200). Excluded (n = 262): Declined to participate (n = 59); Prior chemotherapy (n = 113); Bone metastasis (n = 90). Randomized (n = 938). Allocation: Allocated to Drug A (n = 469); Received allocated intervention (n = 463); Did not receive allocated intervention (n = 6): No longer eligible (n = 2); Withdrew consent (n = 4). Allocated to Drug B (n = 469); Received allocated intervention (n = 459); Did not receive allocated intervention (n = 10): No longer eligible (n = 6); Withdrew consent (n = 4). Follow-up: Discontinued intervention (n = 23): Adverse event (n = 9); Disease progression (n = 8); Patient decision (n = 6); Lost to follow-up for primary outcome (n = 16): Could not be contacted (n = 9); Withdrew from follow-up (n = 4); Moved away (n = 3). Discontinued intervention (n = 19): Adverse event (n = 9); Disease progression (n = 6); Patient decision (n = 4); Lost to follow-up for primary outcome (n = 17): Could not be contacted (n = 7); Withdrew from follow-up (n = 6); Moved away (n = 4). Analysis: Analyzed for primary outcome (n = 457); Excluded from analysis (n = 12): No outcome data (n = 10); Randomized in error (n = 2). Analyzed for primary outcome (n = 462); Excluded from analysis (n = 7): No outcome data (n = 5); Randomized in error (n = 2)." width="100%" />
+
+The diagram has a natural size, which `consort_size()` reports. This
+figure uses it for its width and height, and `consort_alt_text()` for
+its alt text, so neither can fall out of step with the data.
+`consort_save()` writes a diagram to a file at that size.
+
+The result also holds the cohorts behind the counts, each with its
+label:
+
+``` r
+summary(study)
+#> # A tibble: 17 × 3
+#>    cohort              count label                                 
+#>    <chr>               <int> <chr>                                 
+#>  1 .full                1200 Assessed for eligibility              
+#>  2 randomized            938 Randomized                            
+#>  3 not_randomized        262 Excluded                              
+#>  4 allocated.drug_a      469 Allocated to Drug A                   
+#>  5 received.drug_a       463 Received allocated intervention       
+#>  6 not_received.drug_a     6 Did not receive allocated intervention
+#>  7 discontinued.drug_a    23 Discontinued intervention             
+#>  8 lost.drug_a            16 Lost to follow-up for primary outcome 
+#>  9 analyzed.drug_a       457 Analyzed for primary outcome          
+#> 10 not_analyzed.drug_a    12 Excluded from analysis                
+#> 11 allocated.drug_b      469 Allocated to Drug B                   
+#> 12 received.drug_b       459 Received allocated intervention       
+#> 13 not_received.drug_b    10 Did not receive allocated intervention
+#> 14 discontinued.drug_b    19 Discontinued intervention             
+#> 15 lost.drug_b            17 Lost to follow-up for primary outcome 
+#> 16 analyzed.drug_b       462 Analyzed for primary outcome          
+#> 17 not_analyzed.drug_b     7 Excluded from analysis
+```
+
+Any of them can be pulled out for analysis. This is the population
+analyzed for the primary outcome in the Drug A arm:
+
+``` r
+cohort_pull(study, analyzed.drug_a)
+#> # A tibble: 457 × 13
+#>       id declined prior_chemo bone_mets treatment not_received
+#>    <int>    <int>       <int>     <int> <chr>            <int>
+#>  1 65464        0           0         0 Drug A               0
+#>  2 92586        0           0         0 Drug A               0
+#>  3 89052        0           0         0 Drug A               0
+#>  4 80724        0           0         0 Drug A               0
+#>  5 48837        0           0         0 Drug A               0
+#>  6 57285        0           0         0 Drug A               0
+#>  7 65239        0           0         0 Drug A               0
+#>  8 84443        0           0         0 Drug A               0
+#>  9 27997        0           0         0 Drug A               0
+#> 10 58752        0           0         0 Drug A               0
+#> # ℹ 447 more rows
+#> # ℹ 7 more variables: not_received_reason <chr>, discontinued <int>,
+#> #   discontinued_reason <chr>, lost_to_followup <int>,
+#> #   lost_to_followup_reason <chr>, not_analyzed <int>,
+#> #   not_analyzed_reason <chr>
+```
+
+## Other flows
+
+For a flow that is not a randomized trial, `cohort_exclude()` takes one
+step at a time. Each step names the cohort that remains and gives the
+reasons for excluding the rest.
+
+``` r
+screening <- trial_data |>
+  cohort_start("Assessed for eligibility", id = id) |>
+  cohort_exclude(
     consented = "Consented",
-    consented_chemonaive = "Chemotherapy naive",
-    randomized = "Randomized",
-    treatment_a = "Allocated to arm A",
-    treatment_b = "Allocated to arm B",
-    excluded = "Excluded",
-    excluded_declined = "Declined to participate",
-    excluded_chemo = "Prior chemotherapy",
-    excluded_mets = "Bone metastasis"
-  )
-```
-
-We can have a look at the `study_cohorts` object with its print and
-summary methods:
-
-``` r
-study_cohorts
-#> A ggconsort cohort of 1200 observations with 9 cohorts:
-#>   - consented (1141)
-#>   - consented_chemonaive (1028)
-#>   - randomized (938)
-#>   - treatment_a (469)
-#>   - treatment_b (469)
-#>   - excluded (262)
-#>   - excluded_declined (59)
-#>   - excluded_chemo (113)
-#>   ...and 1 more.
-
-summary(study_cohorts)
-#> # A tibble: 10 × 3
-#>    cohort               count label                   
-#>    <chr>                <int> <chr>                   
-#>  1 .full                 1200 Assessed for eligibility
-#>  2 consented             1141 Consented               
-#>  3 consented_chemonaive  1028 Chemotherapy naive      
-#>  4 randomized             938 Randomized              
-#>  5 treatment_a            469 Allocated to arm A      
-#>  6 treatment_b            469 Allocated to arm B      
-#>  7 excluded               262 Excluded                
-#>  8 excluded_declined       59 Declined to participate 
-#>  9 excluded_chemo         113 Prior chemotherapy      
-#> 10 excluded_mets           90 Bone metastasis
-```
-
-Next, we lay out the diagram. Boxes declare a `row` and `col` grid
-position instead of coordinates: `col = "main"` (the default) is the
-central spine, `"side"` puts a box to the right, and numbers give finer
-control (the arms below sit at columns -1 and 1). A box named after a
-cohort labels itself with that cohort’s label and count, so most boxes
-need nothing but a name and a position, and `cohort_count_bullets()`
-builds the bulleted exclusion box in one call. Arrows just connect boxes
-by name — vertically within a column, horizontally within a row, and
-`end = c("treatment_a", "treatment_b")` draws the T-split into the study
-arms. Stage badges land in the left margin, as in the official CONSORT
-template. ggconsort measures every box when the plot is drawn and spaces
-the grid to fit the device, so there are no coordinates to fiddle with
-and nothing gets clipped.
-
-``` r
-library(ggplot2)
-
-study_consort <- study_cohorts |>
-  consort_box_add(
-    "full", row = 1, label = cohort_count_adorn(study_cohorts, .full)
+    declined == 1 ~ "Declined to participate"
   ) |>
-  consort_box_add(
-    "exclusions", row = 2, col = "side",
-    label = cohort_count_bullets(
-      study_cohorts, excluded,
-      excluded_declined, excluded_chemo, excluded_mets
-    )
+  cohort_exclude(
+    eligible = "Eligible",
+    prior_chemo == 1 ~ "Prior chemotherapy",
+    bone_mets == 1 ~ "Bone metastasis",
+    .excluded = "Not eligible"
   ) |>
-  consort_box_add("randomized", row = 3) |>
-  consort_box_add("treatment_a", row = 4, col = -1) |>
-  consort_box_add("treatment_b", row = 4, col = 1) |>
-  consort_arrow_add(start = "full", end = "randomized") |>
-  consort_arrow_add(start = "full", end = "exclusions") |>
-  consort_arrow_add(start = "randomized", end = c("treatment_a", "treatment_b")) |>
-  consort_stage_add("Enrollment", row = c(1, 3)) |>
-  consort_stage_add("Allocation", row = 4)
-
-study_consort |>
-  ggplot() +
-  geom_consort(equal_columns = TRUE) +
-  theme_consort()
+  consort_flow()
 ```
-
-<img src="man/figures/README-example-consort-1.png" alt="CONSORT diagram: 1,200 patients assessed for eligibility, 262 excluded (declined, prior chemotherapy, or bone metastasis), 938 randomized and allocated 469 each to arms A and B, with Enrollment and Allocation stage labels in the left margin" width="100%" />
-
-The [complete CONSORT
-article](https://tgerke.github.io/ggconsort/articles/consort.html)
-continues this diagram through the Follow-up and Analysis stages, and
-the [PRISMA
-article](https://tgerke.github.io/ggconsort/articles/prisma.html) builds
-a PRISMA 2020 flow diagram with the same verbs. Styling lives in
-`geom_consort()` — fills, borders, corner radius, fonts, and spacing,
-with per-box overrides in `consort_box_add()`. Prefer to place things by
-hand? `consort_box_add()` and `consort_arrow_add()` also accept explicit
-coordinates — see `?consort_box_add`.
-
-At this point, we are ready for analysis. The following retrieves the
-desired data frame of randomized subjects:
 
 ``` r
-study_cohorts |>
-  cohort_pull(randomized)
-#> # A tibble: 938 × 8
-#>       id declined prior_chemo bone_mets treatment lost_to_followup discontinued
-#>    <int>    <int>       <int>     <int> <chr>                <int>        <int>
-#>  1 65464        0           0         0 Drug A                   0            0
-#>  2 48228        0           0         0 Drug B                   0            0
-#>  3 92586        0           0         0 Drug A                   0            0
-#>  4 70176        0           0         0 Drug B                   0            0
-#>  5 89052        0           0         0 Drug A                   0            0
-#>  6 97333        0           0         0 Drug B                   0            0
-#>  7 80724        0           0         0 Drug A                   0            0
-#>  8 65186        0           0         0 Drug B                   0            0
-#>  9 48837        0           0         0 Drug A                   0            0
-#> 10 99005        0           0         0 Drug B                   0            0
-#> # ℹ 928 more rows
-#> # ℹ 1 more variable: not_analyzed <int>
+screening
 ```
+
+<img src="man/figures/README-flow-plot-1.png" alt="Flow diagram. Assessed for eligibility (n = 1,200). Declined to participate (n = 59). Consented (n = 1,141). Not eligible (n = 203): Prior chemotherapy (n = 113); Bone metastasis (n = 90). Eligible (n = 938)." width="100%" />
+
+The two parts of a step always add up to the cohort they came from. A
+condition that is `NA` for a participant who has not already been
+excluded is an error, where `dplyr::filter()` would drop them from the
+diagram without a word.
+
+## Full control
+
+Underneath both of these are verbs for defining cohorts with any dplyr
+code and for placing each box on a grid of rows and columns. The [layout
+article](https://tgerke.github.io/ggconsort/articles/custom.html) builds
+a diagram with them, and the [PRISMA
+article](https://tgerke.github.io/ggconsort/articles/prisma.html) uses
+them for a PRISMA 2020 diagram.
+
+## Styling
+
+`geom_consort()` sets fonts, colors, corner radius, and spacing, and
+`consort_box_add()` can override the colors of a single box. The `style`
+argument of `geom_consort()` switches between the default look and
+`"classic"`, which follows the official CONSORT template.
+
+``` r
+plot(screening, style = "classic")
+```
+
+<img src="man/figures/README-classic-1.png" alt="Flow diagram. Assessed for eligibility (n = 1,200). Declined to participate (n = 59). Consented (n = 1,141). Not eligible (n = 203): Prior chemotherapy (n = 113); Bone metastasis (n = 90). Eligible (n = 938)." width="100%" />
+
+## Learn more
+
+- [A CONSORT 2025
+  diagram](https://tgerke.github.io/ggconsort/articles/consort.html):
+  what the statement asks for and how `consort_trial()` provides it
+- [Attrition diagrams for cohort
+  studies](https://tgerke.github.io/ggconsort/articles/cohort.html)
+- [From ADSL to a CONSORT
+  diagram](https://tgerke.github.io/ggconsort/articles/adsl.html)
+- [Laying out a diagram by
+  hand](https://tgerke.github.io/ggconsort/articles/custom.html)
+- [PRISMA flow
+  diagrams](https://tgerke.github.io/ggconsort/articles/prisma.html)

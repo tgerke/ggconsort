@@ -4,12 +4,17 @@
 \alias{cohort_start}
 \title{Initialize a new ggconsort cohort}
 \usage{
-cohort_start(.data, label = NULL)
+cohort_start(.data, label = NULL, id = NULL)
 }
 \arguments{
 \item{.data}{A data frame or tibble}
 
-\item{label}{A character string to describe the set of cohorts}
+\item{label}{A label for the source data, such as
+\code{"Assessed for eligibility"}. It is the text of a diagram's first box.}
+
+\item{id}{The column that identifies a participant (or a record, for a
+PRISMA diagram), as an unquoted name. Optional but recommended: see
+"Counting participants".}
 }
 \value{
 Returns a \code{ggconsort_cohort} object with
@@ -19,7 +24,17 @@ Returns a \code{ggconsort_cohort} object with
 Creates an object with an optional label which stores
 the originating source data for downstream ggconsort cohorts
 }
+\section{Counting participants}{
+
+Without \code{id}, every count in the diagram is a number of rows, which is
+only the number of participants when the data has one row per
+participant. Supply \code{id} and ggconsort counts distinct values of that
+column instead, so data with several rows per participant (one per visit,
+say) is still counted correctly. It also checks, as cohorts are defined,
+that each one keeps the id column and stays a subset of the source data.
+}
+
 \examples{
 trial_data |>
-  cohort_start("Assessed for eligibility")
+  cohort_start("Assessed for eligibility", id = id)
 }

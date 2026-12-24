@@ -1,15 +1,12 @@
-#' Initialize a ggconsort object for plotting. Used internally.
-#' @param .data A \code{ggconsort_cohort} object
-#' @keywords Internal
-
+# turns a cohort into a ggconsort object the first time an element is added
 consort_start <- function(.data) {
   if (inherits(.data, "ggconsort")) {
     return(.data)
   }
 
-  assert_cohort(.data)
+  assert_cohort(.data, call = rlang::caller_env())
 
-  .data[['consort']] <- list()
+  .data[["consort"]] <- list()
   class(.data) <- c("ggconsort", class(.data))
 
   .data
