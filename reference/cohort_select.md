@@ -27,7 +27,7 @@ A `ggconsort_cohort` object
 ``` r
 cohorts <-
   trial_data |>
-  cohort_start("Assessed for eligibility") |>
+  cohort_start("Assessed for eligibility", id = id) |>
   cohort_define(
     consented = .full |> dplyr::filter(declined != 1),
     treatment_a = consented |> dplyr::filter(treatment == "Drug A"),
@@ -40,12 +40,12 @@ cohorts <-
   )
 
 cohorts |> cohort_select(consented)
-#> A ggconsort cohort of 1200 observations with 1 cohort:
+#> A ggconsort cohort of 1200 unique id values with 1 cohort:
 #>   - consented (1141)
 
 cohorts |>
   cohort_select(starts_with("treatment_"))
-#> A ggconsort cohort of 1200 observations with 2 cohorts:
+#> A ggconsort cohort of 1200 unique id values with 2 cohorts:
 #>   - treatment_a (469)
 #>   - treatment_b (469)
 ```

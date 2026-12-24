@@ -2,9 +2,12 @@ pandoc: 3.8.3
 pkgdown: 2.2.1
 pkgdown_sha: ~
 articles:
+  articles/adsl: adsl.html
+  articles/cohort: cohort.html
   articles/consort: consort.html
+  articles/custom: custom.html
   articles/prisma: prisma.html
-last_built: 2026-07-20T20:57Z
+last_built: 2026-12-24T16:47Z
 urls:
   reference: https://tgerke.github.io/ggconsort/reference
   article: https://tgerke.github.io/ggconsort/articles

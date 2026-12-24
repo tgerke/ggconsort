@@ -2,9 +2,8 @@
 
 A wrapper around
 [`ggplot2::theme_void()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)
-that adds plot margins. Margins give diagrams with explicit `x`/`y`
-coordinates breathing room so boxes near the edges are not clipped;
-row/column layouts size themselves to the device and rarely need them.
+with optional plot margins. A diagram already keeps its borders clear of
+the plot's edge, so margins are only for extra white space around it.
 
 ## Usage
 
@@ -31,19 +30,19 @@ A ggplot2 theme object.
 
 ``` r
 cohorts <- trial_data |>
-  cohort_start("Assessed for eligibility") |>
+  cohort_start("Assessed for eligibility", id = id) |>
   cohort_define(
-    randomized = .full |> dplyr::filter(declined != 1)
+    randomized = .full |> dplyr::filter(!is.na(treatment))
   ) |>
   cohort_label(randomized = "Randomized")
 
 consort <- cohorts |>
-  consort_box_add("full", row = 1, label = cohort_count_adorn(cohorts, .full)) |>
-  consort_box_add("randomized", row = 2, label = cohort_count_adorn(cohorts, randomized)) |>
-  consort_arrow_add(start = "full", end = "randomized")
+  consort_box_add(".full", row = 1) |>
+  consort_box_add("randomized", row = 2) |>
+  consort_arrow_add(start = ".full", end = "randomized")
 
 library(ggplot2)
 ggplot(consort) +
   geom_consort() +
-  theme_consort()
+  theme_consort(margin_h = 1, margin_v = 1)
 ```
